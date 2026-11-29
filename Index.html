@@ -1,0 +1,3321 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SlumberMask — Bedside Sleep Soundscape</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #110E0C;
+      --bg-shell: #171412;
+      --bg-card: #231F1C;
+      --bg-elevated: #2D2723;
+      --border-warm: #3B332C;
+      --text-main: #E8DFD3;
+      --text-muted: #A69A8C;
+      --accent-terra: #D49A6A;
+      --accent-sage: #8FA889;
+      --accent-lav: #9D96B0;
+      --accent-rose: #C97B73;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: 'Lora', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Centered 480px Mobile Android Viewport */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-shell);
+      border-left: 1px solid var(--border-warm);
+      border-right: 1px solid var(--border-warm);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (max-width: 480px) {
+      .app-shell {
+        border-left: none;
+        border-right: none;
+      }
+    }
+
+    /* Sticky Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(23, 20, 18, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-warm);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-terra);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+    }
+
+    .status-pill.active {
+      background: rgba(143, 168, 137, 0.14);
+      border-color: rgba(143, 168, 137, 0.4);
+      color: var(--accent-sage);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status-pill.active .status-dot {
+      background: var(--accent-sage);
+      box-shadow: 0 0 8px var(--accent-sage);
+    }
+
+    .btn-just-sleep {
+      flex-shrink: 0;
+      padding: 9px 14px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent-terra);
+      color: var(--bg-shell);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 14px rgba(212, 154, 106, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-just-sleep:active {
+      transform: scale(0.96);
+    }
+
+    /* Toast Message */
+    .toast-banner {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 154, 106, 0.65);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast-banner.visible {
+      opacity: 1;
+    }
+
+    /* Main Content Container */
+    .main-content {
+      flex: 1;
+      padding: 14px 16px 175px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: 18px;
+      padding: 15px;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-top: 3px;
+    }
+
+    /* Quick Combos Horizontal Strip */
+    .combos-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .combos-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .combo-card {
+      flex-shrink: 0;
+      width: 146px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .combo-card:hover {
+      background: var(--bg-elevated);
+      border-color: rgba(212, 154, 106, 0.5);
+    }
+
+    .combo-card:active {
+      transform: scale(0.96);
+    }
+
+    .combo-name {
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .combo-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Room Sample & Snore Guard */
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+    }
+
+    .badge-pill.terra {
+      background: rgba(212, 154, 106, 0.15);
+      border-color: rgba(212, 154, 106, 0.45);
+      color: var(--accent-terra);
+    }
+
+    .badge-pill.sage {
+      background: rgba(143, 168, 137, 0.16);
+      border-color: rgba(143, 168, 137, 0.45);
+      color: var(--accent-sage);
+    }
+
+    .badge-pill.rose {
+      background: rgba(201, 123, 115, 0.16);
+      border-color: rgba(201, 123, 115, 0.45);
+      color: var(--accent-rose);
+    }
+
+    .privacy-box {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(23, 20, 18, 0.85);
+      border: 1px solid rgba(59, 51, 44, 0.75);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-secondary {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-warm);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-main);
+      background: var(--bg-elevated);
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-rose);
+      flex-shrink: 0;
+    }
+
+    .rec-dot.recording {
+      background: var(--accent-terra);
+      animation: pulseGlow 0.9s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { opacity: 0.4; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1.25); }
+    }
+
+    .progress-box {
+      margin-top: 10px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent-terra);
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-terra);
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    .analysis-subcard {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-warm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .analysis-inner {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bands-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .band-bar-bg {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .btn-match-mask {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 13px;
+      background: rgba(212, 154, 106, 0.18);
+      border: 1px solid rgba(212, 154, 106, 0.55);
+      color: var(--accent-terra);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-match-mask.active {
+      background: rgba(143, 168, 137, 0.22);
+      border-color: rgba(143, 168, 137, 0.6);
+      color: var(--accent-sage);
+    }
+
+    /* Active Soundscape Dashboard Header & 2-Column Pure Toggle Grid */
+    .dashboard-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: 18px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-mix-levels {
+      flex-shrink: 0;
+      padding: 9px 13px;
+      border-radius: 13px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 154, 106, 0.5);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-mix-levels:active {
+      transform: scale(0.96);
+    }
+
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    /* Pure Tap-to-Toggle Tile: ZERO sliders, ZERO percentages, ZERO sub-buttons */
+    .sound-tile {
+      width: 100%;
+      min-height: 118px;
+      padding: 13px;
+      border-radius: 18px;
+      background: rgba(35, 31, 28, 0.62);
+      border: 1px solid var(--border-warm);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .sound-tile:active {
+      transform: scale(0.97);
+    }
+
+    .sound-tile.active {
+      background: var(--bg-card);
+      border-color: rgba(212, 154, 106, 0.72);
+      box-shadow: 0 6px 18px rgba(212, 154, 106, 0.13);
+    }
+
+    .tile-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .tile-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sound-tile.active .tile-icon-box {
+      background: rgba(212, 154, 106, 0.14);
+      border-color: rgba(212, 154, 106, 0.45);
+    }
+
+    .tile-state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: rgba(23, 20, 18, 0.85);
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+    }
+
+    .sound-tile.active .tile-state-badge {
+      background: rgba(143, 168, 137, 0.16);
+      border-color: rgba(143, 168, 137, 0.45);
+      color: var(--accent-sage);
+      font-weight: 600;
+    }
+
+    .tile-state-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(166, 154, 140, 0.45);
+    }
+
+    .sound-tile.active .tile-state-dot {
+      background: var(--accent-sage);
+    }
+
+    .tile-bottom {
+      margin-top: 12px;
+      width: 100%;
+    }
+
+    .tile-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .tile-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Native Range Sliders (EQ, Sleep Safe, Bottom Bar, Mix Drawer ONLY) */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 32px;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-terra);
+      border: 2px solid var(--bg-card);
+      margin-top: -7.5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-terra);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    input[type="range"].tone-slider::-webkit-slider-thumb { background: var(--accent-lav); }
+    input[type="range"].tone-slider::-moz-range-thumb { background: var(--accent-lav); }
+
+    input[type="range"].vol-safe::-webkit-slider-thumb { background: var(--accent-sage); }
+    input[type="range"].vol-safe::-moz-range-thumb { background: var(--accent-sage); }
+
+    input[type="range"].vol-caution::-webkit-slider-thumb { background: var(--accent-terra); }
+    input[type="range"].vol-caution::-moz-range-thumb { background: var(--accent-terra); }
+
+    input[type="range"].vol-danger::-webkit-slider-thumb { background: var(--accent-rose); }
+    input[type="range"].vol-danger::-moz-range-thumb { background: var(--accent-rose); }
+
+    /* EQ Visualizer & Controls */
+    .eq-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 126px;
+      border-radius: 14px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .eq-label-overlay {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .slider-block {
+      padding-top: 12px;
+      margin-top: 12px;
+      border-top: 1px solid rgba(59, 51, 44, 0.7);
+    }
+
+    .slider-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .mono-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+      color: var(--text-main);
+    }
+
+    .slider-extremes {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Sleep Safe Tab */
+    .safety-meter-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+      overflow: hidden;
+      margin: 6px 0;
+    }
+
+    .safety-meter-fill {
+      height: 100%;
+      background: var(--accent-sage);
+      width: 50%;
+      transition: width 0.15s ease, background 0.15s ease;
+    }
+
+    .alert-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .alert-box.safe {
+      background: rgba(143, 168, 137, 0.13);
+      border: 1px solid rgba(143, 168, 137, 0.38);
+    }
+
+    .alert-box.caution {
+      background: rgba(212, 154, 106, 0.14);
+      border: 1px solid rgba(212, 154, 106, 0.42);
+    }
+
+    .alert-box.danger {
+      background: rgba(201, 123, 115, 0.15);
+      border: 1px solid rgba(201, 123, 115, 0.45);
+    }
+
+    .btn-danger-fix {
+      width: 100%;
+      padding: 10px;
+      border-radius: 11px;
+      border: none;
+      background: var(--accent-rose);
+      color: var(--bg-shell);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .switch-btn {
+      width: 48px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+      padding: 3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .switch-btn.on {
+      background: rgba(143, 168, 137, 0.28);
+      border-color: rgba(143, 168, 137, 0.65);
+    }
+
+    .switch-knob {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .switch-btn.on .switch-knob {
+      transform: translateX(22px);
+      background: var(--accent-sage);
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .timer-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-warm);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .timer-btn.selected {
+      background: rgba(212, 154, 106, 0.2);
+      border-color: rgba(212, 154, 106, 0.6);
+      color: var(--accent-terra);
+      font-weight: 700;
+    }
+
+    /* Kotlin Code Box */
+    .code-box {
+      margin-top: 10px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+      border-radius: 13px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: rgba(232, 223, 211, 0.92);
+      overflow-x: auto;
+      max-height: 410px;
+      white-space: pre;
+    }
+
+    /* Slide-Up Mix Levels Modal Drawer */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-sheet {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      background: var(--bg-shell);
+      border-top: 1px solid var(--border-warm);
+      border-left: 1px solid var(--border-warm);
+      border-right: 1px solid var(--border-warm);
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-track-card {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(35, 31, 28, 0.6);
+      border: 1px solid var(--border-warm);
+    }
+
+    .drawer-track-card.active {
+      background: var(--bg-card);
+      border-color: rgba(212, 154, 106, 0.5);
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-btn:active {
+      background: var(--bg-elevated);
+      transform: scale(0.93);
+    }
+
+    /* Locked Bottom Play Bar & 4-Tab Dock */
+    .bottom-dock-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .bottom-dock {
+      width: 100%;
+      max-width: 480px;
+      pointer-events: auto;
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .transport-bar {
+      background: rgba(35, 31, 28, 0.98);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-warm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .transport-bar.locked {
+      border-top: 2px solid rgba(212, 154, 106, 0.8);
+    }
+
+    .play-circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(212, 154, 106, 0.2);
+      border: 1px solid rgba(212, 154, 106, 0.55);
+      color: var(--accent-terra);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .play-circle-btn.playing {
+      background: var(--accent-terra);
+      color: var(--bg-shell);
+      box-shadow: 0 4px 16px rgba(212, 154, 106, 0.35);
+    }
+
+    .transport-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .transport-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 1px;
+    }
+
+    .mix-summary-text {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .transport-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-pill-btn {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-pill-btn.terra {
+      border-color: rgba(212, 154, 106, 0.48);
+      color: var(--accent-terra);
+      background: rgba(212, 154, 106, 0.12);
+    }
+
+    .nav-bar {
+      background: rgba(23, 20, 18, 0.98);
+      border-top: 1px solid var(--border-warm);
+      padding: 7px 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-radius: 14px;
+      padding: 6px 4px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      font-family: var(--font-sans);
+    }
+
+    .nav-btn.active {
+      background: rgba(212, 154, 106, 0.15);
+      color: var(--accent-terra);
+    }
+
+    .nav-btn span {
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .nav-alert-dot {
+      position: absolute;
+      top: 5px;
+      right: 22px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-rose);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- 1. STICKY HEADER -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SlumberMask</div>
+          <div id="dsp-status-pill" class="status-pill">
+            <span class="status-dot"></span>
+            <span id="dsp-status-text">Ready for Bedtime</span>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-just-sleep" type="button" class="btn-just-sleep">
+        Just Help Me Sleep
+      </button>
+    </header>
+
+    <!-- Non-blocking Toast Banner -->
+    <div id="toast-banner" class="toast-banner">Notification</div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- =============================================================== -->
+      <!-- TAB 1: SOUNDS DASHBOARD                                         -->
+      <!-- =============================================================== -->
+      <div id="tab-sounds" class="tab-panel">
+
+        <!-- Room Sample & Snore Guard -->
+        <section class="card">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h2 class="card-title">Room Sample &amp; Snore Guard</h2>
+                <span id="snore-badge" class="badge-pill">Ready to sample</span>
+              </div>
+              <p class="card-subtitle">
+                Tracks 50ms spectral peak frames over 5 seconds to remember intermittent snore bursts and tailor counter-masking.
+              </p>
+            </div>
+          </div>
+
+          <div class="privacy-box">
+            <svg width="16" height="16" fill="none" stroke="#8FA889" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Processed 100% locally in memory — room audio is never recorded to disk or uploaded.</span>
+          </div>
+
+          <div class="btn-row">
+            <button id="btn-record-sample" type="button" class="btn-secondary" style="flex:1;">
+              <span id="rec-dot" class="rec-dot"></span>
+              <span id="rec-btn-text">Record 5s Room Sample</span>
+            </button>
+            <button id="btn-demo-snore" type="button" class="btn-ghost">
+              Try Demo Snore
+            </button>
+          </div>
+
+          <div id="sample-progress-box" class="progress-box hidden">
+            <div class="progress-meta">
+              <span id="sample-status-text">Scanning 50ms peak bursts...</span>
+              <span id="sample-countdown-text">5.0s</span>
+            </div>
+            <div class="progress-track">
+              <div id="sample-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="snore-analysis-panel" class="analysis-subcard hidden">
+            <div class="analysis-inner">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <strong id="snore-profile-title" style="font-size:12.5px; color:var(--accent-terra);">Low Rumble (~80–220 Hz)</strong>
+                <span id="snore-tailor-hint" style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted);">Brown + Shore</span>
+              </div>
+
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <span id="snore-surge-chip" class="badge-pill terra">Peak Surge: +19 dB</span>
+                <span id="snore-peaks-chip" class="badge-pill">2 Peaks Remembered</span>
+              </div>
+
+              <p id="snore-profile-desc" style="font-size:11px; color:var(--text-muted); line-height:1.4;">
+                Deep low-frequency snore vibration detected. Boosts brown noise and 100 Hz sub-warmth while softening treble.
+              </p>
+
+              <div class="bands-grid">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9.5px; color:var(--text-muted);">
+                    <span>Low</span><span id="band-low-val">0%</span>
+                  </div>
+                  <div class="band-bar-bg"><div id="band-low-fill" style="height:100%; background:var(--accent-terra); width:0%;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9.5px; color:var(--text-muted);">
+                    <span>Mid</span><span id="band-mid-val">0%</span>
+                  </div>
+                  <div class="band-bar-bg"><div id="band-mid-fill" style="height:100%; background:var(--accent-lav); width:0%;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9.5px; color:var(--text-muted);">
+                    <span>High</span><span id="band-high-val">0%</span>
+                  </div>
+                  <div class="band-bar-bg"><div id="band-high-fill" style="height:100%; background:var(--accent-sage); width:0%;"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+              <button id="btn-match-mask" type="button" class="btn-match-mask">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="match-mask-text">Match &amp; Mask: Off</span>
+              </button>
+              <button id="btn-restore-snore" type="button" class="btn-ghost hidden">
+                Restore
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Bedtime Combos -->
+        <section>
+          <div class="section-header-row">
+            <span class="section-eyebrow">Quick Bedtime Combos</span>
+            <span id="header-timer-badge" class="badge-pill terra hidden">Fade: <span id="header-timer-clock">00:00</span></span>
+          </div>
+          <div class="combos-strip">
+            <button type="button" class="combo-card" data-combo="deep-brown">
+              <div class="combo-name">Deep Sleep Brown</div>
+              <div class="combo-desc">Velvet sub + distant thunder</div>
+            </button>
+            <button type="button" class="combo-card" data-combo="rain-stone">
+              <div class="combo-name">Rain on Stone</div>
+              <div class="combo-desc">Mineral drops + warm bed</div>
+            </button>
+            <button type="button" class="combo-card" data-combo="shore-rain">
+              <div class="combo-name">Shore &amp; Rain</div>
+              <div class="combo-desc">Rolling surf + gentle shower</div>
+            </button>
+            <button type="button" class="combo-card" data-combo="faucet-stone">
+              <div class="combo-name">Faucet on Stone</div>
+              <div class="combo-desc">Laminar tap + basin burble</div>
+            </button>
+            <button type="button" class="combo-card" data-combo="tin-storm">
+              <div class="combo-name">Tin Roof Storm</div>
+              <div class="combo-desc">Cabin roof patter + thunder</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Active Soundscape Dashboard (Pure Tap-to-Toggle Grid, Zero Sliders on Front Page) -->
+        <section style="display:flex; flex-direction:column; gap:10px;">
+          <div class="dashboard-banner">
+            <div style="min-width:0;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <h2 class="card-title" style="font-size:14px;">Active Soundscape</h2>
+                <span id="active-count-badge" class="badge-pill terra">1 Active</span>
+              </div>
+              <div id="dashboard-mix-text" style="font-size:11px; color:var(--text-muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                Brown Noise
+              </div>
+            </div>
+            <button id="btn-open-mix-levels" type="button" class="btn-mix-levels">
+              <svg width="15" height="15" fill="none" stroke="#D49A6A" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>Mix Levels</span>
+            </button>
+          </div>
+
+          <div id="sound-tiles-grid" class="tiles-grid">
+            <!-- 8 pure tap-to-toggle tiles rendered via JS -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- TAB 2: EQ & TONE SHAPING                                        -->
+      <!-- =============================================================== -->
+      <div id="tab-eq" class="tab-panel hidden">
+        <section class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <h2 class="card-title">Zero-Crackle Parametric EQ</h2>
+              <p class="card-subtitle">Per-sample smoothed biquad filters</p>
+            </div>
+            <span class="badge-pill sage">Smooth DSP</span>
+          </div>
+
+          <!-- Real-Time SVG Frequency Response Curve -->
+          <div class="eq-canvas-box">
+            <svg viewBox="0 0 360 120" preserveAspectRatio="none" style="width:100%; height:100%; display:block;">
+              <defs>
+                <linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D49A6A" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#8FA889" stop-opacity="0.02" />
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="60" x2="360" y2="60" stroke="#3B332C" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="0" y1="26" x2="360" y2="26" stroke="#2D2723" stroke-width="1" />
+              <line x1="0" y1="94" x2="360" y2="94" stroke="#2D2723" stroke-width="1" />
+              <line x1="84" y1="0" x2="84" y2="120" stroke="#2D2723" stroke-width="1" />
+              <line x1="204" y1="0" x2="204" y2="120" stroke="#2D2723" stroke-width="1" />
+              <line x1="282" y1="0" x2="282" y2="120" stroke="#2D2723" stroke-width="1" />
+              <path id="eq-area-path" d="" fill="url(#eqGrad)" />
+              <path id="eq-line-path" d="" fill="none" stroke="#D49A6A" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+            <span class="eq-label-overlay" style="top:5px; left:8px;">+18 dB</span>
+            <span class="eq-label-overlay" style="top:53px; left:8px;">0 dB</span>
+            <span class="eq-label-overlay" style="bottom:5px; left:8px;">20 Hz</span>
+            <span class="eq-label-overlay" style="bottom:5px; left:78px;">100</span>
+            <span class="eq-label-overlay" style="bottom:5px; left:196px;">1 kHz</span>
+            <span class="eq-label-overlay" style="bottom:5px; left:270px;">4.5k</span>
+            <span class="eq-label-overlay" style="bottom:5px; right:8px;">20 kHz</span>
+          </div>
+
+          <!-- Quick EQ Presets -->
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <button type="button" class="btn-secondary eq-preset-btn" data-eq="warm-bedtime" style="flex:1; font-size:11px; padding:8px;">Warm Bedtime</button>
+            <button type="button" class="btn-secondary eq-preset-btn" data-eq="snore-shield" style="flex:1; font-size:11px; padding:8px;">Snore Shield</button>
+            <button type="button" class="btn-secondary eq-preset-btn" data-eq="flat" style="flex:1; font-size:11px; padding:8px;">Flat</button>
+          </div>
+
+          <!-- 1. Darkness Low-Pass Cutoff -->
+          <div class="slider-block">
+            <div class="slider-label-row">
+              <span style="color:var(--accent-terra); font-weight:600;">Darkness Low-Pass Cutoff</span>
+              <span id="val-lowpass" class="mono-chip">3,200 Hz</span>
+            </div>
+            <input id="slider-lowpass" type="range" min="0" max="100" value="64" />
+            <div class="slider-extremes">
+              <span>150 Hz (Heavy Blanket)</span>
+              <span>12,000 Hz (Open Air)</span>
+            </div>
+          </div>
+
+          <!-- 2. 100 Hz Sub / Bass Boost -->
+          <div class="slider-block">
+            <div class="slider-label-row">
+              <span style="font-weight:500;">100 Hz Sub / Bass Boost</span>
+              <span id="val-bass" class="mono-chip" style="color:var(--accent-lav);">+5.0 dB</span>
+            </div>
+            <input id="slider-bass" type="range" min="-6" max="18" step="0.5" value="5.0" class="tone-slider" />
+            <div class="slider-extremes">
+              <span>-6 dB</span>
+              <span>0 dB</span>
+              <span>+18 dB (Deep Rumble)</span>
+            </div>
+          </div>
+
+          <!-- 3. 1 kHz Mid / Snore Mask -->
+          <div class="slider-block">
+            <div class="slider-label-row">
+              <span style="font-weight:500;">1 kHz Mid / Snore Mask</span>
+              <span id="val-mid" class="mono-chip" style="color:var(--accent-lav);">-1.5 dB</span>
+            </div>
+            <input id="slider-mid" type="range" min="-12" max="12" step="0.5" value="-1.5" class="tone-slider" />
+            <div class="slider-extremes">
+              <span>-12 dB (Scooped)</span>
+              <span>0 dB</span>
+              <span>+12 dB (Voice Shield)</span>
+            </div>
+          </div>
+
+          <!-- 4. 4.5 kHz Treble Softener -->
+          <div class="slider-block">
+            <div class="slider-label-row">
+              <span style="font-weight:500;">4.5 kHz Treble Softener</span>
+              <span id="val-treble" class="mono-chip" style="color:var(--accent-lav);">-4.5 dB</span>
+            </div>
+            <input id="slider-treble" type="range" min="-18" max="6" step="0.5" value="-4.5" class="tone-slider" />
+            <div class="slider-extremes">
+              <span>-18 dB (Velvet Soft)</span>
+              <span>0 dB</span>
+              <span>+6 dB (Crisp)</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- TAB 3: SLEEP SAFE & AUTO-FADE TIMER                             -->
+      <!-- =============================================================== -->
+      <div id="tab-safe" class="tab-panel hidden">
+        <section class="card">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+            <div>
+              <h2 class="card-title">Sleep Safe Volume Monitor</h2>
+              <p class="card-subtitle">WHO overnight hearing protection guidance</p>
+            </div>
+            <div style="text-align:right;">
+              <div id="spl-readout" style="font-family:var(--font-mono); font-size:18px; font-weight:700; color:var(--accent-sage);">~65 dB</div>
+              <div id="vol-pct-readout" style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">Volume: 50%</div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <input id="slider-safe-vol" type="range" min="0" max="100" value="50" class="vol-safe" />
+            <div class="safety-meter-track">
+              <div id="safety-meter-fill" class="safety-meter-fill"></div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); font-size:10px; font-weight:600; margin-top:4px;">
+              <span style="color:var(--accent-sage);">&lt;70 dB Safe</span>
+              <span style="color:var(--accent-terra); text-align:center;">70–79 dB Caution</span>
+              <span style="color:var(--accent-rose); text-align:right;">&gt;80 dB High</span>
+            </div>
+          </div>
+
+          <div id="banner-safe" class="alert-box safe">
+            <div><strong style="color:var(--accent-sage);">Safe Overnight Level (&lt;70 dB SPL):</strong> Gentle and comfortable for 8+ hours of continuous sleep listening.</div>
+          </div>
+
+          <div id="banner-caution" class="alert-box caution hidden">
+            <div><strong style="color:var(--accent-terra);">Caution Range (70–79 dB SPL):</strong> Moderate overnight loudness. Consider an auto-fade timer or lowering slightly before drifting off.</div>
+          </div>
+
+          <div id="banner-danger" class="alert-box danger hidden">
+            <div><strong style="color:var(--accent-rose);">High Volume Warning (&ge;80 dB SPL):</strong> Exceeds safe overnight sleep levels. Lower volume before sleeping.</div>
+            <button id="btn-set-safe-55" type="button" class="btn-danger-fix">Set Safe Sleep Level (55% / ~67 dB)</button>
+          </div>
+
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-warm); display:flex; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <div style="font-size:12.5px; font-weight:600;">Overnight Safe Cap (68%)</div>
+              <div style="font-size:11px; color:var(--text-muted);">Prevents accidental volume spikes above ~73 dB</div>
+            </div>
+            <button id="toggle-safe-cap" type="button" class="switch-btn" aria-label="Overnight Safe Cap">
+              <span class="switch-knob"></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <h2 class="card-title">Auto-Fade Sleep Timer</h2>
+              <p class="card-subtitle">Gradual 30-second fade-out before pausing</p>
+            </div>
+            <span id="timer-status-text" style="font-family:var(--font-mono); font-size:12px; color:var(--accent-terra);">Off</span>
+          </div>
+
+          <div class="timer-grid">
+            <button type="button" class="timer-btn selected" data-mins="0">Off</button>
+            <button type="button" class="timer-btn" data-mins="15">15m</button>
+            <button type="button" class="timer-btn" data-mins="30">30m</button>
+            <button type="button" class="timer-btn" data-mins="45">45m</button>
+            <button type="button" class="timer-btn" data-mins="60">60m</button>
+            <button type="button" class="timer-btn" data-mins="90">90m</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- TAB 4: ANDROID APK (KOTLIN + JETPACK COMPOSE)                   -->
+      <!-- =============================================================== -->
+      <div id="tab-apk" class="tab-panel hidden">
+        <section class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <h2 class="card-title">Native Android Studio Source</h2>
+              <p class="card-subtitle">Kotlin + Jetpack Compose + AudioTrack / Equalizer</p>
+            </div>
+            <button id="btn-copy-kotlin" type="button" class="btn-secondary" style="border-color:rgba(212,154,106,0.5); color:var(--accent-terra); padding:8px 12px;">
+              Copy Kotlin Code
+            </button>
+          </div>
+          <p class="card-subtitle" style="margin-top:8px;">
+            Drop into <code style="color:var(--accent-terra); font-family:var(--font-mono);">MainActivity.kt</code> in Android Studio (Empty Compose Activity, minSdk 26). Uses stereo <code style="color:var(--accent-terra); font-family:var(--font-mono);">AudioTrack</code> synthesis paired with Android's native <code style="color:var(--accent-terra); font-family:var(--font-mono);">Equalizer</code> &amp; <code style="color:var(--accent-terra); font-family:var(--font-mono);">BassBoost</code> effects.
+          </p>
+          <pre id="kotlin-code-block" class="code-box"></pre>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- DEDICATED SLIDE-UP "MIX LEVELS" DRAWER (ONLY PLACE FOR TRACK SLIDERS) -->
+    <!-- =================================================================== -->
+    <div id="mix-drawer-modal" class="modal-overlay hidden">
+      <div id="mix-drawer-backdrop" class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div>
+            <div class="card-title" style="font-size:15px;">Mix Levels</div>
+            <div class="card-subtitle">Balance individual masking layers safely</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-mute-all" type="button" class="btn-ghost" style="padding:7px 11px;">Mute All</button>
+            <button id="btn-close-mix-drawer" type="button" class="btn-just-sleep" style="padding:7px 14px;">Done</button>
+          </div>
+        </div>
+        <div id="mix-drawer-list" class="modal-body">
+          <!-- Track sliders & -/+ 5% step buttons rendered here ONLY -->
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- LOCKED BOTTOM PLAY BAR & 4-TAB NAVIGATION DOCK                      -->
+    <!-- =================================================================== -->
+    <div class="bottom-dock-wrap">
+      <div class="bottom-dock">
+        <div id="transport-bar" class="transport-bar">
+          <button id="btn-play-pause" type="button" class="play-circle-btn" aria-label="Play or Pause">
+            <svg id="icon-play" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="margin-left:2px;">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <svg id="icon-pause" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="hidden">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+          </button>
+
+          <div class="transport-info">
+            <div class="transport-top">
+              <span id="transport-mix-summary" class="mix-summary-text">Brown Noise</span>
+              <div class="transport-pills">
+                <button id="btn-bar-mix" type="button" class="mini-pill-btn terra">Mix</button>
+                <button id="btn-bar-lock" type="button" class="mini-pill-btn">Lock Bar</button>
+                <span id="transport-vol-pill" class="badge-pill sage" style="padding:2px 7px; font-size:9.5px;">50% • Safe</span>
+              </div>
+            </div>
+            <input id="slider-transport-vol" type="range" min="0" max="100" value="50" class="vol-safe" aria-label="Master Volume" />
+          </div>
+        </div>
+
+        <nav class="nav-bar">
+          <button type="button" class="nav-btn active" data-tab="sounds">
+            <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Sounds</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-tab="eq">
+            <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            <span>EQ &amp; Tone</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-tab="safe">
+            <span id="nav-safe-alert" class="nav-alert-dot hidden"></span>
+            <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span>Sleep Safe</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-tab="apk">
+            <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
+            <span>Android APK</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. SOUND DEFINITIONS & APPLICATION STATE
+      // =======================================================================
+      const SOUND_TRACKS = [
+        {
+          id: 'brown',
+          name: 'Brown Noise',
+          desc: 'Deep warm leaky-integrator rumble',
+          icon: '<svg width="17" height="17" fill="none" stroke="#D49A6A" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>'
+        },
+        {
+          id: 'pink',
+          name: 'Pink Noise',
+          desc: 'Balanced 1/f Voss-McCartney hush',
+          icon: '<svg width="17" height="17" fill="none" stroke="#9D96B0" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>'
+        },
+        {
+          id: 'rain_out',
+          name: 'Outdoor Rain',
+          desc: 'Multi-band stereo rainfall & drops',
+          icon: '<svg width="17" height="17" fill="none" stroke="#8FA889" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>'
+        },
+        {
+          id: 'rain_stone',
+          name: 'Rain on Stone',
+          desc: 'Mineral droplet pings + splash bed',
+          icon: '<svg width="17" height="17" fill="none" stroke="#D49A6A" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>'
+        },
+        {
+          id: 'rain_tin',
+          name: 'Rain on Tin Roof',
+          desc: 'Metallic resonant patter + roof hum',
+          icon: '<svg width="17" height="17" fill="none" stroke="#8FA889" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>'
+        },
+        {
+          id: 'shore_waves',
+          name: 'Ocean Shore Waves',
+          desc: 'Dual-LFO 10.5s rolling surf + foam',
+          icon: '<svg width="17" height="17" fill="none" stroke="#9D96B0" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15c2.483 0 4.345-1.5 6-3 1.655 1.5 3.517 3 6 3s4.345-1.5 6-3M3 19c2.483 0 4.345-1.5 6-3 1.655 1.5 3.517 3 6 3s4.345-1.5 6-3"/></svg>'
+        },
+        {
+          id: 'faucet_stone',
+          name: 'Water Faucet on Stone',
+          desc: 'Laminar tap stream + basin burble',
+          icon: '<svg width="17" height="17" fill="none" stroke="#D49A6A" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707"/></svg>'
+        },
+        {
+          id: 'thunder',
+          name: 'Distant Rolling Thunder',
+          desc: 'Sparse, slow deep sub-bass swells',
+          icon: '<svg width="17" height="17" fill="none" stroke="#9D96B0" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>'
+        }
+      ];
+
+      const state = {
+        isPlaying: false,
+        barManuallyLocked: false,
+        mixDrawerOpen: false,
+        gains: {
+          brown: 0.65,
+          pink: 0.0,
+          rain_out: 0.0,
+          rain_stone: 0.0,
+          rain_tin: 0.0,
+          shore_waves: 0.0,
+          faucet_stone: 0.0,
+          thunder: 0.0
+        },
+        savedGains: {
+          brown: 0.65,
+          pink: 0.50,
+          rain_out: 0.55,
+          rain_stone: 0.60,
+          rain_tin: 0.55,
+          shore_waves: 0.65,
+          faucet_stone: 0.60,
+          thunder: 0.45
+        },
+        eq: {
+          lowPassHz: 3200,
+          bassDb: 5.0,
+          midDb: -1.5,
+          trebleDb: -4.5
+        },
+        masterVol: 50,
+        fadeGain: 1.0,
+        safeCapOn: false,
+        timerMins: 0,
+        timerEndMs: null,
+        snore: {
+          recording: false,
+          hasSample: false,
+          profileId: null,
+          bands: { low: 0, mid: 0, high: 0 },
+          surgeDb: 0,
+          peakCount: 0,
+          matched: false,
+          snapshot: null
+        }
+      };
+
+      // =======================================================================
+      // 2. ZERO-CRACKLE CONTINUOUS STEREO WEB AUDIO DSP ENGINE
+      // =======================================================================
+      let audioCtx = null;
+      let scriptNode = null;
+      let dsp = null;
+
+      function volToLinear(pct) {
+        return Math.pow(Math.max(0, Math.min(100, pct)) / 100, 1.65) * 0.85;
+      }
+
+      function buildDSPKernel(sampleRate) {
+        const sr = sampleRate || 48000;
+        const twoPiOverSr = (2 * Math.PI) / sr;
+        const smooth = 0.002; // Per-sample exponential coefficient smoothing
+
+        let sL = 0x12345678;
+        let sR = 0x87654321;
+        function randL() {
+          sL ^= sL << 13; sL ^= sL >>> 17; sL ^= sL << 5;
+          return ((sL >>> 0) / 4294967296) * 2 - 1;
+        }
+        function randR() {
+          sR ^= sR << 13; sR ^= sR >>> 17; sR ^= sR << 5;
+          return ((sR >>> 0) / 4294967296) * 2 - 1;
+        }
+
+        const targetGains = {
+          brown: state.gains.brown,
+          pink: state.gains.pink,
+          rain_out: state.gains.rain_out,
+          rain_stone: state.gains.rain_stone,
+          rain_tin: state.gains.rain_tin,
+          shore_waves: state.gains.shore_waves,
+          faucet_stone: state.gains.faucet_stone,
+          thunder: state.gains.thunder,
+          master: volToLinear(state.masterVol),
+          fade: state.fadeGain
+        };
+        const curGains = Object.assign({}, targetGains);
+        const targetEq = Object.assign({}, state.eq);
+
+        function calcLP(freq) {
+          const f = Math.max(150, Math.min(18000, freq));
+          const w0 = twoPiOverSr * f;
+          const cosW0 = Math.cos(w0);
+          const alpha = Math.sin(w0) / (2 * 0.7071);
+          const a0 = 1 + alpha;
+          return {
+            b0: ((1 - cosW0) * 0.5) / a0,
+            b1: (1 - cosW0) / a0,
+            b2: ((1 - cosW0) * 0.5) / a0,
+            a1: (-2 * cosW0) / a0,
+            a2: (1 - alpha) / a0
+          };
+        }
+
+        function calcLowShelf(freq, db) {
+          const A = Math.pow(10, db / 40);
+          const w0 = twoPiOverSr * freq;
+          const cosW0 = Math.cos(w0);
+          const sinW0 = Math.sin(w0);
+          const alpha = (sinW0 * 0.5) * Math.sqrt((A + 1 / A) * (1 / 0.85 - 1) + 2);
+          const twoSqrtA = 2 * Math.sqrt(A) * alpha;
+          const a0 = (A + 1) + (A - 1) * cosW0 + twoSqrtA;
+          return {
+            b0: (A * ((A + 1) - (A - 1) * cosW0 + twoSqrtA)) / a0,
+            b1: (2 * A * ((A - 1) - (A + 1) * cosW0)) / a0,
+            b2: (A * ((A + 1) - (A - 1) * cosW0 - twoSqrtA)) / a0,
+            a1: (-2 * ((A - 1) + (A + 1) * cosW0)) / a0,
+            a2: ((A + 1) + (A - 1) * cosW0 - twoSqrtA) / a0
+          };
+        }
+
+        function calcPeaking(freq, db, Q) {
+          const A = Math.pow(10, db / 40);
+          const w0 = twoPiOverSr * freq;
+          const cosW0 = Math.cos(w0);
+          const alpha = Math.sin(w0) / (2 * Q);
+          const a0 = 1 + alpha / A;
+          return {
+            b0: (1 + alpha * A) / a0,
+            b1: (-2 * cosW0) / a0,
+            b2: (1 - alpha * A) / a0,
+            a1: (-2 * cosW0) / a0,
+            a2: (1 - alpha / A) / a0
+          };
+        }
+
+        function calcHighShelf(freq, db) {
+          const A = Math.pow(10, db / 40);
+          const w0 = twoPiOverSr * freq;
+          const cosW0 = Math.cos(w0);
+          const sinW0 = Math.sin(w0);
+          const alpha = (sinW0 * 0.5) * Math.sqrt((A + 1 / A) * (1 / 0.85 - 1) + 2);
+          const twoSqrtA = 2 * Math.sqrt(A) * alpha;
+          const a0 = (A + 1) - (A - 1) * cosW0 + twoSqrtA;
+          return {
+            b0: (A * ((A + 1) + (A - 1) * cosW0 + twoSqrtA)) / a0,
+            b1: (-2 * A * ((A - 1) + (A + 1) * cosW0)) / a0,
+            b2: (A * ((A + 1) + (A - 1) * cosW0 - twoSqrtA)) / a0,
+            a1: (2 * ((A - 1) - (A + 1) * cosW0)) / a0,
+            a2: ((A + 1) - (A - 1) * cosW0 - twoSqrtA) / a0
+          };
+        }
+
+        function makeBiquad(c) {
+          return {
+            cur: Object.assign({}, c),
+            tgt: Object.assign({}, c),
+            z1L: 0, z2L: 0, z1R: 0, z2R: 0
+          };
+        }
+
+        const bqLP = makeBiquad(calcLP(targetEq.lowPassHz));
+        const bqBass = makeBiquad(calcLowShelf(100, targetEq.bassDb));
+        const bqMid = makeBiquad(calcPeaking(1000, targetEq.midDb, 1.0));
+        const bqTreble = makeBiquad(calcHighShelf(4500, targetEq.trebleDb));
+
+        function refreshBiquadTargets() {
+          bqLP.tgt = calcLP(targetEq.lowPassHz);
+          bqBass.tgt = calcLowShelf(100, targetEq.bassDb);
+          bqMid.tgt = calcPeaking(1000, targetEq.midDb, 1.0);
+          bqTreble.tgt = calcHighShelf(4500, targetEq.trebleDb);
+        }
+
+        function runBiquad(st, inL, inR) {
+          const c = st.cur;
+          const t = st.tgt;
+          c.b0 += smooth * (t.b0 - c.b0);
+          c.b1 += smooth * (t.b1 - c.b1);
+          c.b2 += smooth * (t.b2 - c.b2);
+          c.a1 += smooth * (t.a1 - c.a1);
+          c.a2 += smooth * (t.a2 - c.a2);
+
+          const outL = c.b0 * inL + st.z1L;
+          st.z1L = c.b1 * inL - c.a1 * outL + st.z2L;
+          st.z2L = c.b2 * inL - c.a2 * outL;
+
+          const outR = c.b0 * inR + st.z1R;
+          st.z1R = c.b1 * inR - c.a1 * outR + st.z2R;
+          st.z2R = c.b2 * inR - c.a2 * outR;
+          return [outL, outR];
+        }
+
+        // 18 Hz DC-blocking high-pass filter state
+        const dcR = 1 - (twoPiOverSr * 18);
+        let dcInL = 0, dcOutL = 0, dcInR = 0, dcOutR = 0;
+
+        // Channel states
+        let brownL = 0, brownR = 0, brownLpL = 0, brownLpR = 0;
+        let pL0 = 0, pL1 = 0, pL2 = 0, pL3 = 0, pL4 = 0, pL5 = 0, pL6 = 0;
+        let pR0 = 0, pR1 = 0, pR2 = 0, pR3 = 0, pR4 = 0, pR5 = 0, pR6 = 0;
+
+        let outBedL = 0, outBedR = 0;
+        let outAgeL = -1, outDurL = 300, outAmpL = 0;
+        let outAgeR = -1, outDurR = 300, outAmpR = 0;
+
+        let stSplashL = 0, stSplashR = 0;
+        let stAgeL = -1, stDurL = 340, stAmpL = 0, stPhL = 0, stIncL = 0;
+        let stAgeR = -1, stDurR = 340, stAmpR = 0, stPhR = 0, stIncR = 0;
+
+        let tinHumL = 0, tinHumR = 0;
+        let tinAgeL = -1, tinDurL = 420, tinAmpL = 0, tinPh1L = 0, tinInc1L = 0, tinPh2L = 0, tinInc2L = 0;
+        let tinAgeR = -1, tinDurR = 420, tinAmpR = 0, tinPh1R = 0, tinInc1R = 0, tinPh2R = 0, tinInc2R = 0;
+
+        let wavePh1 = 0, wavePh2 = 1.2, surfLpL = 0, surfLpR = 0;
+
+        let fStrL0 = 0, fStrL1 = 0, fStrR0 = 0, fStrR1 = 0;
+        let fAgeL = -1, fDurL = 460, fAmpL = 0, fPhL = 0, fIncL = 0;
+        let fAgeR = -1, fDurR = 460, fAmpR = 0, fPhR = 0, fIncR = 0;
+
+        let thPh1 = 0.4, thPh2 = 2.1, thSubL = 0, thSubR = 0, thSubL2 = 0, thSubR2 = 0;
+
+        function softLimiter(x) {
+          const th = 0.68;
+          const ax = Math.abs(x);
+          if (ax <= th) return x;
+          const sign = x < 0 ? -1 : 1;
+          return sign * (th + (1 - th) * Math.tanh((ax - th) / (1 - th)));
+        }
+
+        function setParams(p) {
+          if (p.gains) {
+            for (const k in p.gains) {
+              if (Object.prototype.hasOwnProperty.call(targetGains, k)) {
+                targetGains[k] = p.gains[k];
+              }
+            }
+          }
+          if (typeof p.master === 'number') targetGains.master = p.master;
+          if (typeof p.fade === 'number') targetGains.fade = p.fade;
+          if (p.eq) {
+            if (typeof p.eq.lowPassHz === 'number') targetEq.lowPassHz = p.eq.lowPassHz;
+            if (typeof p.eq.bassDb === 'number') targetEq.bassDb = p.eq.bassDb;
+            if (typeof p.eq.midDb === 'number') targetEq.midDb = p.eq.midDb;
+            if (typeof p.eq.trebleDb === 'number') targetEq.trebleDb = p.eq.trebleDb;
+            refreshBiquadTargets();
+          }
+        }
+
+        function process(outL, outR) {
+          const n = outL.length;
+          for (let i = 0; i < n; i++) {
+            curGains.brown += smooth * (targetGains.brown - curGains.brown);
+            curGains.pink += smooth * (targetGains.pink - curGains.pink);
+            curGains.rain_out += smooth * (targetGains.rain_out - curGains.rain_out);
+            curGains.rain_stone += smooth * (targetGains.rain_stone - curGains.rain_stone);
+            curGains.rain_tin += smooth * (targetGains.rain_tin - curGains.rain_tin);
+            curGains.shore_waves += smooth * (targetGains.shore_waves - curGains.shore_waves);
+            curGains.faucet_stone += smooth * (targetGains.faucet_stone - curGains.faucet_stone);
+            curGains.thunder += smooth * (targetGains.thunder - curGains.thunder);
+            curGains.master += smooth * (targetGains.master - curGains.master);
+            curGains.fade += smooth * (targetGains.fade - curGains.fade);
+
+            const wL = randL();
+            const wR = randR();
+
+            // 1. Brown Noise
+            brownL = (brownL + 0.016 * wL) / 1.0165;
+            brownR = (brownR + 0.016 * wR) / 1.0165;
+            brownLpL += 0.16 * (brownL - brownLpL);
+            brownLpR += 0.16 * (brownR - brownLpR);
+            const sigBrownL = brownLpL * 3.4;
+            const sigBrownR = brownLpR * 3.4;
+
+            // 2. Pink Noise (Voss-McCartney / Paul Kellet)
+            pL0 = 0.99886 * pL0 + wL * 0.0555179;
+            pL1 = 0.99332 * pL1 + wL * 0.0750759;
+            pL2 = 0.96900 * pL2 + wL * 0.1538520;
+            pL3 = 0.86650 * pL3 + wL * 0.3104856;
+            pL4 = 0.55000 * pL4 + wL * 0.5329522;
+            pL5 = -0.7616 * pL5 - wL * 0.0168980;
+            const sigPinkL = (pL0 + pL1 + pL2 + pL3 + pL4 + pL5 + pL6 + wL * 0.5362) * 0.11;
+            pL6 = wL * 0.115926;
+
+            pR0 = 0.99886 * pR0 + wR * 0.0555179;
+            pR1 = 0.99332 * pR1 + wR * 0.0750759;
+            pR2 = 0.96900 * pR2 + wR * 0.1538520;
+            pR3 = 0.86650 * pR3 + wR * 0.3104856;
+            pR4 = 0.55000 * pR4 + wR * 0.5329522;
+            pR5 = -0.7616 * pR5 - wR * 0.0168980;
+            const sigPinkR = (pR0 + pR1 + pR2 + pR3 + pR4 + pR5 + pR6 + wR * 0.5362) * 0.11;
+            pR6 = wR * 0.115926;
+
+            // 3. Outdoor Rain
+            let sigOutL = 0, sigOutR = 0;
+            if (curGains.rain_out > 0.0005) {
+              outBedL = (outBedL + 0.14 * wL) / 1.14;
+              outBedR = (outBedR + 0.14 * wR) / 1.14;
+
+              if (outAgeL < 0 && (wL + 1) < 0.0044) {
+                outAgeL = 0; outDurL = 220 + (((wR + 1) * 120) | 0); outAmpL = 0.24 + (wL + 1) * 0.12;
+              }
+              let dL = 0;
+              if (outAgeL >= 0) {
+                const env = Math.sin((Math.PI * outAgeL) / outDurL);
+                dL = env * env * outAmpL * wL;
+                if (++outAgeL >= outDurL) outAgeL = -1;
+              }
+
+              if (outAgeR < 0 && (wR + 1) < 0.0044) {
+                outAgeR = 0; outDurR = 220 + (((wL + 1) * 120) | 0); outAmpR = 0.24 + (wR + 1) * 0.12;
+              }
+              let dR = 0;
+              if (outAgeR >= 0) {
+                const env = Math.sin((Math.PI * outAgeR) / outDurR);
+                dR = env * env * outAmpR * wR;
+                if (++outAgeR >= outDurR) outAgeR = -1;
+              }
+
+              sigOutL = (outBedL * 1.1 + dL) * 0.55;
+              sigOutR = (outBedR * 1.1 + dR) * 0.55;
+            }
+
+            // 4. Rain on Stone
+            let sigStoneL = 0, sigStoneR = 0;
+            if (curGains.rain_stone > 0.0005) {
+              stSplashL = (stSplashL + 0.22 * wL) / 1.22;
+              stSplashR = (stSplashR + 0.22 * wR) / 1.22;
+
+              if (stAgeL < 0 && (wL + 1) < 0.0064) {
+                stAgeL = 0; stDurL = 320 + (((wR + 1) * 150) | 0);
+                stAmpL = 0.28 + (wR + 1) * 0.13; stPhL = 0;
+                stIncL = twoPiOverSr * (1100 + (wR + 1) * 650);
+              }
+              let pL = 0;
+              if (stAgeL >= 0) {
+                const t = stAgeL / stDurL;
+                const env = (t < 0.1 ? t * 10 : 1) * Math.exp(-4.6 * t);
+                stPhL += stIncL; pL = Math.sin(stPhL) * env * stAmpL;
+                if (++stAgeL >= stDurL) stAgeL = -1;
+              }
+
+              if (stAgeR < 0 && (wR + 1) < 0.0064) {
+                stAgeR = 0; stDurR = 320 + (((wL + 1) * 150) | 0);
+                stAmpR = 0.28 + (wL + 1) * 0.13; stPhR = 0;
+                stIncR = twoPiOverSr * (1100 + (wL + 1) * 650);
+              }
+              let pR = 0;
+              if (stAgeR >= 0) {
+                const t = stAgeR / stDurR;
+                const env = (t < 0.1 ? t * 10 : 1) * Math.exp(-4.6 * t);
+                stPhR += stIncR; pR = Math.sin(stPhR) * env * stAmpR;
+                if (++stAgeR >= stDurR) stAgeR = -1;
+              }
+
+              sigStoneL = (stSplashL * 0.58 + pL * 0.62) * 0.72;
+              sigStoneR = (stSplashR * 0.58 + pR * 0.62) * 0.72;
+            }
+
+            // 5. Rain on Tin Roof
+            let sigTinL = 0, sigTinR = 0;
+            if (curGains.rain_tin > 0.0005) {
+              tinHumL = (tinHumL + 0.05 * brownLpL) / 1.05;
+              tinHumR = (tinHumR + 0.05 * brownLpR) / 1.05;
+
+              if (tinAgeL < 0 && (wL + 1) < 0.0068) {
+                tinAgeL = 0; tinDurL = 420 + (((wR + 1) * 170) | 0);
+                tinAmpL = 0.24 + (wR + 1) * 0.11;
+                tinPh1L = 0; tinInc1L = twoPiOverSr * (680 + (wR + 1) * 90);
+                tinPh2L = 0; tinInc2L = twoPiOverSr * (1450 + (wL + 1) * 180);
+              }
+              let rL = 0;
+              if (tinAgeL >= 0) {
+                const t = tinAgeL / tinDurL;
+                const env = (t < 0.09 ? t * 11.1 : 1) * Math.exp(-3.8 * t);
+                tinPh1L += tinInc1L; tinPh2L += tinInc2L;
+                rL = (Math.sin(tinPh1L) * 0.65 + Math.sin(tinPh2L) * 0.35) * env * tinAmpL;
+                if (++tinAgeL >= tinDurL) tinAgeL = -1;
+              }
+
+              if (tinAgeR < 0 && (wR + 1) < 0.0068) {
+                tinAgeR = 0; tinDurR = 420 + (((wL + 1) * 170) | 0);
+                tinAmpR = 0.24 + (wL + 1) * 0.11;
+                tinPh1R = 0; tinInc1R = twoPiOverSr * (680 + (wL + 1) * 90);
+                tinPh2R = 0; tinInc2R = twoPiOverSr * (1450 + (wR + 1) * 180);
+              }
+              let rR = 0;
+              if (tinAgeR >= 0) {
+                const t = tinAgeR / tinDurR;
+                const env = (t < 0.09 ? t * 11.1 : 1) * Math.exp(-3.8 * t);
+                tinPh1R += tinInc1R; tinPh2R += tinInc2R;
+                rR = (Math.sin(tinPh1R) * 0.65 + Math.sin(tinPh2R) * 0.35) * env * tinAmpR;
+                if (++tinAgeR >= tinDurR) tinAgeR = -1;
+              }
+
+              sigTinL = (tinHumL * 1.35 + rL * 0.58 + wL * 0.07) * 0.72;
+              sigTinR = (tinHumR * 1.35 + rR * 0.58 + wR * 0.07) * 0.72;
+            }
+
+            // 6. Ocean Shore Waves
+            let sigShoreL = 0, sigShoreR = 0;
+            if (curGains.shore_waves > 0.0005) {
+              wavePh1 += twoPiOverSr * 0.0952;
+              wavePh2 += twoPiOverSr * 0.041;
+              if (wavePh1 > Math.PI * 2) wavePh1 -= Math.PI * 2;
+              if (wavePh2 > Math.PI * 2) wavePh2 -= Math.PI * 2;
+
+              const s1 = Math.sin(wavePh1);
+              const asym = s1 + 0.22 * Math.sin(2 * wavePh1);
+              const swell = Math.max(0.08, 0.44 + 0.34 * asym + 0.14 * Math.sin(wavePh2));
+
+              const lpA = 0.03 + swell * 0.18;
+              surfLpL += lpA * (sigPinkL - surfLpL);
+              surfLpR += lpA * (sigPinkR - surfLpR);
+
+              const foam = swell * swell * 0.18;
+              sigShoreL = (surfLpL * 1.45 + wL * foam) * swell * 1.25;
+              sigShoreR = (surfLpR * 1.45 + wR * foam) * swell * 1.25;
+            }
+
+            // 7. Water Faucet on Stone
+            let sigFaucetL = 0, sigFaucetR = 0;
+            if (curGains.faucet_stone > 0.0005) {
+              fStrL0 = 0.992 * fStrL0 + wL * 0.09;
+              fStrL1 = 0.945 * fStrL1 + wL * 0.18;
+              fStrR0 = 0.992 * fStrR0 + wR * 0.09;
+              fStrR1 = 0.945 * fStrR1 + wR * 0.18;
+
+              if (fAgeL < 0 && (wL + 1) < 0.0065) {
+                fAgeL = 0; fDurL = 440 + (((wR + 1) * 200) | 0);
+                fAmpL = 0.16 + (wR + 1) * 0.08; fPhL = 0;
+                fIncL = twoPiOverSr * (540 + (wR + 1) * 320);
+              }
+              let bL = 0;
+              if (fAgeL >= 0) {
+                const env = Math.sin((Math.PI * fAgeL) / fDurL);
+                fPhL += fIncL; bL = Math.sin(fPhL) * env * env * fAmpL;
+                if (++fAgeL >= fDurL) fAgeL = -1;
+              }
+
+              if (fAgeR < 0 && (wR + 1) < 0.0065) {
+                fAgeR = 0; fDurR = 440 + (((wL + 1) * 200) | 0);
+                fAmpR = 0.16 + (wL + 1) * 0.08; fPhR = 0;
+                fIncR = twoPiOverSr * (540 + (wL + 1) * 320);
+              }
+              let bR = 0;
+              if (fAgeR >= 0) {
+                const env = Math.sin((Math.PI * fAgeR) / fDurR);
+                fPhR += fIncR; bR = Math.sin(fPhR) * env * env * fAmpR;
+                if (++fAgeR >= fDurR) fAgeR = -1;
+              }
+
+              sigFaucetL = ((fStrL0 + fStrL1) * 0.28 + bL) * 0.78;
+              sigFaucetR = ((fStrR0 + fStrR1) * 0.28 + bR) * 0.78;
+            }
+
+            // 8. Distant Rolling Thunder
+            let sigThunderL = 0, sigThunderR = 0;
+            if (curGains.thunder > 0.0005) {
+              thPh1 += twoPiOverSr * 0.053;
+              thPh2 += twoPiOverSr * 0.089;
+              if (thPh1 > Math.PI * 2) thPh1 -= Math.PI * 2;
+              if (thPh2 > Math.PI * 2) thPh2 -= Math.PI * 2;
+
+              const rawEnv = 0.5 * (Math.sin(thPh1) + Math.sin(thPh2));
+              const swell = rawEnv > 0.15 ? Math.pow((rawEnv - 0.15) / 0.85, 2.2) : 0.02;
+
+              thSubL += 0.018 * (brownL - thSubL);
+              thSubL2 += 0.018 * (thSubL - thSubL2);
+              thSubR += 0.018 * (brownR - thSubR);
+              thSubR2 += 0.018 * (thSubR - thSubR2);
+
+              sigThunderL = thSubL2 * 6.5 * swell;
+              sigThunderR = thSubR2 * 6.5 * swell;
+            }
+
+            const mixL = (
+              sigBrownL * curGains.brown +
+              sigPinkL * curGains.pink +
+              sigOutL * curGains.rain_out +
+              sigStoneL * curGains.rain_stone +
+              sigTinL * curGains.rain_tin +
+              sigShoreL * curGains.shore_waves +
+              sigFaucetL * curGains.faucet_stone +
+              sigThunderL * curGains.thunder
+            ) * 0.48;
+
+            const mixR = (
+              sigBrownR * curGains.brown +
+              sigPinkR * curGains.pink +
+              sigOutR * curGains.rain_out +
+              sigStoneR * curGains.rain_stone +
+              sigTinR * curGains.rain_tin +
+              sigShoreR * curGains.shore_waves +
+              sigFaucetR * curGains.faucet_stone +
+              sigThunderR * curGains.thunder
+            ) * 0.48;
+
+            // 18 Hz DC Blocker
+            const hpL = mixL - dcInL + dcR * dcOutL;
+            dcInL = mixL; dcOutL = hpL;
+            const hpR = mixR - dcInR + dcR * dcOutR;
+            dcInR = mixR; dcOutR = hpR;
+
+            // 4 Cascaded Sample-Smoothed Biquad Filters
+            let pair = runBiquad(bqLP, hpL, hpR);
+            pair = runBiquad(bqBass, pair[0], pair[1]);
+            pair = runBiquad(bqMid, pair[0], pair[1]);
+            pair = runBiquad(bqTreble, pair[0], pair[1]);
+
+            const totalGain = curGains.master * curGains.fade;
+            outL[i] = softLimiter(pair[0] * totalGain);
+            outR[i] = softLimiter(pair[1] * totalGain);
+          }
+        }
+
+        return { setParams: setParams, process: process };
+      }
+
+      function pushDSPParams(payload) {
+        if (dsp) dsp.setParams(payload);
+      }
+
+      function syncAllDSP() {
+        pushDSPParams({
+          gains: Object.assign({}, state.gains),
+          master: volToLinear(state.masterVol),
+          fade: state.fadeGain,
+          eq: Object.assign({}, state.eq)
+        });
+      }
+
+      function setStatusPill(text, active) {
+        const pill = document.getElementById('dsp-status-pill');
+        const label = document.getElementById('dsp-status-text');
+        if (label) label.textContent = text;
+        if (pill) {
+          pill.className = active ? 'status-pill active' : 'status-pill';
+        }
+      }
+
+      function startAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+            dsp = buildDSPKernel(audioCtx.sampleRate);
+            scriptNode = audioCtx.createScriptProcessor(2048, 0, 2);
+            scriptNode.onaudioprocess = function (ev) {
+              dsp.process(ev.outputBuffer.getChannelData(0), ev.outputBuffer.getChannelData(1));
+            };
+            scriptNode.connect(audioCtx.destination);
+            syncAllDSP();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          state.isPlaying = true;
+          setStatusPill('Playing • Smooth DSP', true);
+          updateTransportUI();
+        } catch (err) {
+          showToast('Tap Play again to enable audio');
+        }
+      }
+
+      function pauseAudio() {
+        if (audioCtx && audioCtx.state === 'running') {
+          audioCtx.suspend();
+        }
+        state.isPlaying = false;
+        setStatusPill('Paused', false);
+        updateTransportUI();
+      }
+
+      function togglePlayPause() {
+        if (state.isPlaying) {
+          pauseAudio();
+        } else {
+          startAudio();
+        }
+      }
+
+      // =======================================================================
+      // 3. TOAST & TRANSPORT / LOCKED BOTTOM BAR
+      // =======================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast-banner');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('visible');
+        }, 2300);
+      }
+
+      function updateTransportUI() {
+        const playBtn = document.getElementById('btn-play-pause');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        const bar = document.getElementById('transport-bar');
+        const lockBtn = document.getElementById('btn-bar-lock');
+
+        if (state.isPlaying) {
+          playBtn.classList.add('playing');
+          iconPlay.classList.add('hidden');
+          iconPause.classList.remove('hidden');
+        } else {
+          playBtn.classList.remove('playing');
+          iconPlay.classList.remove('hidden');
+          iconPause.classList.add('hidden');
+        }
+
+        const isLocked = state.isPlaying || state.barManuallyLocked;
+        if (isLocked) {
+          bar.classList.add('locked');
+          lockBtn.className = 'mini-pill-btn terra';
+          lockBtn.textContent = state.isPlaying ? 'Locked • Playing' : 'Pinned';
+        } else {
+          bar.classList.remove('locked');
+          lockBtn.className = 'mini-pill-btn';
+          lockBtn.textContent = 'Lock Bar';
+        }
+      }
+
+      // =======================================================================
+      // 4. MASTER VOLUME & SLEEP SAFE SYNCHRONIZATION
+      // =======================================================================
+      function setMasterVolume(rawPct, silent) {
+        let pct = Math.max(0, Math.min(100, Math.round(rawPct)));
+        if (state.safeCapOn && pct > 68) {
+          pct = 68;
+          if (!silent) showToast('Overnight Safe Cap held volume at 68%');
+        }
+        state.masterVol = pct;
+
+        const safeSlider = document.getElementById('slider-safe-vol');
+        const barSlider = document.getElementById('slider-transport-vol');
+        if (safeSlider) safeSlider.value = pct;
+        if (barSlider) barSlider.value = pct;
+
+        const estDb = Math.round(42 + (pct / 100) * 46);
+        const splEl = document.getElementById('spl-readout');
+        const pctEl = document.getElementById('vol-pct-readout');
+        const meterEl = document.getElementById('safety-meter-fill');
+        const barPill = document.getElementById('transport-vol-pill');
+        const navAlert = document.getElementById('nav-safe-alert');
+
+        const bSafe = document.getElementById('banner-safe');
+        const bCaution = document.getElementById('banner-caution');
+        const bDanger = document.getElementById('banner-danger');
+
+        if (splEl) splEl.textContent = '~' + estDb + ' dB';
+        if (pctEl) pctEl.textContent = 'Volume: ' + pct + '%';
+        if (meterEl) meterEl.style.width = pct + '%';
+
+        safeSlider.classList.remove('vol-safe', 'vol-caution', 'vol-danger');
+        barSlider.classList.remove('vol-safe', 'vol-caution', 'vol-danger');
+        bSafe.classList.add('hidden');
+        bCaution.classList.add('hidden');
+        bDanger.classList.add('hidden');
+        navAlert.classList.add('hidden');
+
+        if (estDb >= 80) {
+          splEl.style.color = 'var(--accent-rose)';
+          meterEl.style.background = 'var(--accent-rose)';
+          barPill.className = 'badge-pill rose';
+          barPill.textContent = pct + '% • Loud';
+          safeSlider.classList.add('vol-danger');
+          barSlider.classList.add('vol-danger');
+          bDanger.classList.remove('hidden');
+          navAlert.classList.remove('hidden');
+        } else if (estDb >= 70) {
+          splEl.style.color = 'var(--accent-terra)';
+          meterEl.style.background = 'var(--accent-terra)';
+          barPill.className = 'badge-pill terra';
+          barPill.textContent = pct + '% • Caution';
+          safeSlider.classList.add('vol-caution');
+          barSlider.classList.add('vol-caution');
+          bCaution.classList.remove('hidden');
+        } else {
+          splEl.style.color = 'var(--accent-sage)';
+          meterEl.style.background = 'var(--accent-sage)';
+          barPill.className = 'badge-pill sage';
+          barPill.textContent = pct + '% • Safe';
+          safeSlider.classList.add('vol-safe');
+          barSlider.classList.add('vol-safe');
+          bSafe.classList.remove('hidden');
+        }
+
+        pushDSPParams({ master: volToLinear(pct) });
+      }
+
+      // =======================================================================
+      // 5. FRONT PAGE PURE TAP-TO-TOGGLE TILES & DEDICATED MIX LEVELS DRAWER
+      // =======================================================================
+      function updateMixLabels() {
+        const activeNames = [];
+        for (let i = 0; i < SOUND_TRACKS.length; i++) {
+          const t = SOUND_TRACKS[i];
+          if (Math.round((state.gains[t.id] || 0) * 100) > 0) {
+            activeNames.push(t.name);
+          }
+        }
+        const badge = document.getElementById('active-count-badge');
+        const dashText = document.getElementById('dashboard-mix-text');
+        const barText = document.getElementById('transport-mix-summary');
+
+        const summary = activeNames.length > 0 ? activeNames.join(' + ') : 'All channels off — tap a tile';
+        if (badge) badge.textContent = activeNames.length + ' Active';
+        if (dashText) dashText.textContent = summary;
+        if (barText) barText.textContent = summary;
+      }
+
+      function setTrackPercent(id, rawPct, autoPlay) {
+        const pct = Math.max(0, Math.min(100, Math.round(rawPct)));
+        const linear = pct / 100;
+        state.gains[id] = linear;
+        if (pct > 0) {
+          state.savedGains[id] = linear;
+        }
+        pushDSPParams({ gains: { [id]: linear } });
+
+        // Sync drawer slider if open
+        const dSlider = document.querySelector('.drawer-slider[data-id="' + id + '"]');
+        const dPctLabel = document.getElementById('drawer-pct-' + id);
+        const dCard = document.getElementById('drawer-card-' + id);
+        if (dSlider && parseInt(dSlider.value, 10) !== pct) dSlider.value = pct;
+        if (dPctLabel) {
+          dPctLabel.textContent = pct + '%';
+          dPctLabel.style.color = pct > 0 ? 'var(--accent-terra)' : 'var(--text-muted)';
+        }
+        if (dCard) {
+          if (pct > 0) dCard.classList.add('active');
+          else dCard.classList.remove('active');
+        }
+
+        renderSoundTiles();
+        updateMixLabels();
+
+        if (autoPlay && pct > 0 && !state.isPlaying) {
+          startAudio();
+        }
+      }
+
+      function toggleTrack(id) {
+        const curPct = Math.round((state.gains[id] || 0) * 100);
+        if (curPct > 0) {
+          state.savedGains[id] = curPct / 100;
+          setTrackPercent(id, 0, false);
+        } else {
+          const restore = Math.max(20, Math.round((state.savedGains[id] || 0.6) * 100));
+          setTrackPercent(id, restore, true);
+        }
+      }
+
+      function renderSoundTiles() {
+        const grid = document.getElementById('sound-tiles-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        for (let i = 0; i < SOUND_TRACKS.length; i++) {
+          const tr = SOUND_TRACKS[i];
+          const active = Math.round((state.gains[tr.id] || 0) * 100) > 0;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active ? 'sound-tile active' : 'sound-tile';
+          btn.setAttribute('aria-pressed', String(active));
+
+          btn.innerHTML =
+            '<div class="tile-top-row">' +
+              '<div class="tile-icon-box">' + tr.icon + '</div>' +
+              '<span class="tile-state-badge">' +
+                '<span class="tile-state-dot"></span>' +
+                '<span>' + (active ? 'Active' : 'Off') + '</span>' +
+              '</span>' +
+            '</div>' +
+            '<div class="tile-bottom">' +
+              '<div class="tile-name">' + tr.name + '</div>' +
+              '<div class="tile-desc">' + tr.desc + '</div>' +
+            '</div>';
+
+          btn.addEventListener('click', function () {
+            toggleTrack(tr.id);
+          });
+
+          grid.appendChild(btn);
+        }
+        updateMixLabels();
+      }
+
+      function renderMixDrawer() {
+        const list = document.getElementById('mix-drawer-list');
+        if (!list) return;
+        list.innerHTML = '';
+
+        // Sort active tracks first
+        const sorted = SOUND_TRACKS.slice().sort(function (a, b) {
+          const aOn = (state.gains[a.id] || 0) > 0 ? 1 : 0;
+          const bOn = (state.gains[b.id] || 0) > 0 ? 1 : 0;
+          return bOn - aOn;
+        });
+
+        for (let i = 0; i < sorted.length; i++) {
+          const tr = sorted[i];
+          const pct = Math.round((state.gains[tr.id] || 0) * 100);
+          const active = pct > 0;
+
+          const card = document.createElement('div');
+          card.id = 'drawer-card-' + tr.id;
+          card.className = active ? 'drawer-track-card active' : 'drawer-track-card';
+
+          card.innerHTML =
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
+              '<div style="display:flex; align-items:center; gap:9px; min-width:0;">' +
+                '<div class="tile-icon-box">' + tr.icon + '</div>' +
+                '<div style="min-width:0;">' +
+                  '<div style="font-size:12.5px; font-weight:600; color:var(--text-main);">' + tr.name + '</div>' +
+                  '<div style="font-size:10px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + tr.desc + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<span id="drawer-pct-' + tr.id + '" style="font-family:var(--font-mono); font-size:12px; font-weight:600; color:' + (active ? 'var(--accent-terra)' : 'var(--text-muted)') + ';">' + pct + '%</span>' +
+            '</div>' +
+            '<div class="stepper-row">' +
+              '<button type="button" class="step-btn" data-id="' + tr.id + '" data-delta="-5" aria-label="Decrease">&minus;</button>' +
+              '<input type="range" min="0" max="100" value="' + pct + '" class="drawer-slider" data-id="' + tr.id + '" />' +
+              '<button type="button" class="step-btn" data-id="' + tr.id + '" data-delta="5" aria-label="Increase">+</button>' +
+            '</div>';
+
+          list.appendChild(card);
+        }
+
+        list.querySelectorAll('.step-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const id = b.getAttribute('data-id');
+            const delta = parseInt(b.getAttribute('data-delta'), 10);
+            const cur = Math.round((state.gains[id] || 0) * 100);
+            setTrackPercent(id, cur + delta, true);
+          });
+        });
+
+        list.querySelectorAll('.drawer-slider').forEach(function (sl) {
+          sl.addEventListener('input', function () {
+            const id = sl.getAttribute('data-id');
+            setTrackPercent(id, parseInt(sl.value, 10), true);
+          });
+        });
+      }
+
+      function openMixDrawer() {
+        state.mixDrawerOpen = true;
+        renderMixDrawer();
+        document.getElementById('mix-drawer-modal').classList.remove('hidden');
+      }
+
+      function closeMixDrawer() {
+        state.mixDrawerOpen = false;
+        document.getElementById('mix-drawer-modal').classList.add('hidden');
+      }
+
+      // =======================================================================
+      // 6. EQ & TONE VISUALIZER + CONTROLS
+      // =======================================================================
+      function sliderToHz(val) {
+        const minL = Math.log(150);
+        const maxL = Math.log(12000);
+        return Math.round(Math.exp(minL + (val / 100) * (maxL - minL)));
+      }
+
+      function hzToSlider(hz) {
+        const minL = Math.log(150);
+        const maxL = Math.log(12000);
+        const clamped = Math.max(150, Math.min(12000, hz));
+        return Math.round(((Math.log(clamped) - minL) / (maxL - minL)) * 100);
+      }
+
+      function drawEQCurve() {
+        const linePath = document.getElementById('eq-line-path');
+        const areaPath = document.getElementById('eq-area-path');
+        if (!linePath || !areaPath) return;
+
+        const W = 360, H = 120, midY = 60;
+        const minLog = Math.log(20), maxLog = Math.log(20000);
+        let d = '';
+
+        for (let i = 0; i <= 90; i++) {
+          const norm = i / 90;
+          const freq = Math.exp(minLog + norm * (maxLog - minLog));
+
+          let db = state.eq.bassDb * (1 / (1 + Math.pow(freq / 100, 2)));
+          const logDist = Math.log2(freq / 1000);
+          db += state.eq.midDb * Math.exp(-0.5 * Math.pow(logDist / 0.62, 2));
+          db += state.eq.trebleDb * (1 / (1 + Math.pow(4500 / freq, 2)));
+          db += -10 * Math.log10(1 + Math.pow(freq / state.eq.lowPassHz, 4));
+
+          const y = Math.max(4, Math.min(H - 4, midY - (db / 22) * 48));
+          const x = norm * W;
+          d += (i === 0 ? 'M ' : ' L ') + x.toFixed(1) + ' ' + y.toFixed(1);
+        }
+
+        linePath.setAttribute('d', d);
+        areaPath.setAttribute('d', d + ' L 360 120 L 0 120 Z');
+      }
+
+      function syncEQUI() {
+        document.getElementById('slider-lowpass').value = hzToSlider(state.eq.lowPassHz);
+        document.getElementById('val-lowpass').textContent = state.eq.lowPassHz.toLocaleString() + ' Hz';
+
+        document.getElementById('slider-bass').value = state.eq.bassDb;
+        document.getElementById('val-bass').textContent = (state.eq.bassDb >= 0 ? '+' : '') + state.eq.bassDb.toFixed(1) + ' dB';
+
+        document.getElementById('slider-mid').value = state.eq.midDb;
+        document.getElementById('val-mid').textContent = (state.eq.midDb >= 0 ? '+' : '') + state.eq.midDb.toFixed(1) + ' dB';
+
+        document.getElementById('slider-treble').value = state.eq.trebleDb;
+        document.getElementById('val-treble').textContent = (state.eq.trebleDb >= 0 ? '+' : '') + state.eq.trebleDb.toFixed(1) + ' dB';
+
+        drawEQCurve();
+      }
+
+      // =======================================================================
+      // 7. QUICK COMBOS & PEAK-TRACKING ROOM SAMPLE / SNORE GUARD
+      // =======================================================================
+      function applyCombo(comboId, silent) {
+        if (state.snore.matched) {
+          state.snore.matched = false;
+          state.snore.snapshot = null;
+          updateSnoreUI();
+        }
+
+        let name = '';
+        if (comboId === 'deep-brown') {
+          name = 'Deep Sleep Brown';
+          state.gains = { brown: 0.78, pink: 0.0, rain_out: 0.0, rain_stone: 0.0, rain_tin: 0.0, shore_waves: 0.0, faucet_stone: 0.0, thunder: 0.28 };
+          state.eq = { lowPassHz: 1550, bassDb: 7.5, midDb: -2.5, trebleDb: -7.0 };
+        } else if (comboId === 'rain-stone') {
+          name = 'Rain on Stone';
+          state.gains = { brown: 0.35, pink: 0.0, rain_out: 0.22, rain_stone: 0.68, rain_tin: 0.0, shore_waves: 0.0, faucet_stone: 0.0, thunder: 0.0 };
+          state.eq = { lowPassHz: 3600, bassDb: 5.0, midDb: -1.5, trebleDb: -4.0 };
+        } else if (comboId === 'shore-rain') {
+          name = 'Shore & Rain';
+          state.gains = { brown: 0.22, pink: 0.0, rain_out: 0.42, rain_stone: 0.0, rain_tin: 0.0, shore_waves: 0.75, faucet_stone: 0.0, thunder: 0.0 };
+          state.eq = { lowPassHz: 2800, bassDb: 6.5, midDb: -2.0, trebleDb: -5.0 };
+        } else if (comboId === 'faucet-stone') {
+          name = 'Faucet on Stone';
+          state.gains = { brown: 0.45, pink: 0.0, rain_out: 0.0, rain_stone: 0.15, rain_tin: 0.0, shore_waves: 0.0, faucet_stone: 0.72, thunder: 0.0 };
+          state.eq = { lowPassHz: 3200, bassDb: 4.5, midDb: -1.5, trebleDb: -4.5 };
+        } else if (comboId === 'tin-storm') {
+          name = 'Tin Roof Storm';
+          state.gains = { brown: 0.30, pink: 0.0, rain_out: 0.25, rain_stone: 0.0, rain_tin: 0.65, shore_waves: 0.0, faucet_stone: 0.0, thunder: 0.46 };
+          state.eq = { lowPassHz: 3900, bassDb: 5.5, midDb: -1.5, trebleDb: -3.5 };
+        }
+
+        for (const k in state.gains) {
+          if (state.gains[k] > 0) state.savedGains[k] = state.gains[k];
+        }
+
+        syncAllDSP();
+        syncEQUI();
+        renderSoundTiles();
+        if (state.mixDrawerOpen) renderMixDrawer();
+        if (!state.isPlaying) startAudio();
+        if (!silent) showToast('Playing: ' + name);
+      }
+
+      const SNORE_PROFILES = {
+        'low-rumble': {
+          badge: 'Low Rumble (~80–220 Hz)',
+          title: 'Low Rumble Detected (~80–220 Hz)',
+          tailor: 'Brown + Shore',
+          desc: 'Deep low-frequency snore vibration. Boosts brown noise and 100 Hz sub-warmth while softening highs.',
+          gains: { brown: 0.80, pink: 0.10, rain_out: 0.18, rain_stone: 0.0, rain_tin: 0.0, shore_waves: 0.56, faucet_stone: 0.0, thunder: 0.18 },
+          eq: { lowPassHz: 1850, bassDb: 9.0, midDb: 1.5, trebleDb: -6.5 },
+          vol: 58
+        },
+        'mid-rumble': {
+          badge: 'Breathy Mid-Rumble',
+          title: 'Breathy Mid-Rumble Detected',
+          tailor: 'Brown + Outdoor Rain',
+          desc: 'Mid-band snoring & breath resonance. Blends warm brown noise with fuller rain and mid-band shielding.',
+          gains: { brown: 0.66, pink: 0.24, rain_out: 0.56, rain_stone: 0.0, rain_tin: 0.0, shore_waves: 0.24, faucet_stone: 0.0, thunder: 0.0 },
+          eq: { lowPassHz: 2500, bassDb: 6.5, midDb: 3.5, trebleDb: -5.0 },
+          vol: 56
+        },
+        'high-flutter': {
+          badge: 'High Flutter / Hiss',
+          title: 'High Flutter / Room Hiss Detected',
+          tailor: 'Pink + Rain on Stone',
+          desc: 'Higher-frequency airflow or fan flutter. Uses balanced pink noise and stone rainfall to mask edges.',
+          gains: { brown: 0.42, pink: 0.54, rain_out: 0.34, rain_stone: 0.48, rain_tin: 0.0, shore_waves: 0.0, faucet_stone: 0.0, thunder: 0.0 },
+          eq: { lowPassHz: 3900, bassDb: 4.5, midDb: 1.0, trebleDb: -2.5 },
+          vol: 54
+        }
+      };
+
+      function updateSnoreUI() {
+        const badge = document.getElementById('snore-badge');
+        const panel = document.getElementById('snore-analysis-panel');
+        if (!state.snore.hasSample || !state.snore.profileId) {
+          badge.textContent = 'Ready to sample';
+          badge.className = 'badge-pill';
+          panel.classList.add('hidden');
+          return;
+        }
+
+        const p = SNORE_PROFILES[state.snore.profileId];
+        badge.textContent = p.badge + ' • +' + state.snore.surgeDb + ' dB';
+        badge.className = 'badge-pill terra';
+
+        panel.classList.remove('hidden');
+        document.getElementById('snore-profile-title').textContent = p.title;
+        document.getElementById('snore-tailor-hint').textContent = p.tailor;
+        document.getElementById('snore-profile-desc').textContent = p.desc;
+        document.getElementById('snore-surge-chip').textContent = 'Peak Surge: +' + state.snore.surgeDb + ' dB';
+        document.getElementById('snore-peaks-chip').textContent = state.snore.peakCount + ' Peak' + (state.snore.peakCount === 1 ? '' : 's') + ' Remembered';
+
+        document.getElementById('band-low-val').textContent = state.snore.bands.low + '%';
+        document.getElementById('band-mid-val').textContent = state.snore.bands.mid + '%';
+        document.getElementById('band-high-val').textContent = state.snore.bands.high + '%';
+        document.getElementById('band-low-fill').style.width = state.snore.bands.low + '%';
+        document.getElementById('band-mid-fill').style.width = state.snore.bands.mid + '%';
+        document.getElementById('band-high-fill').style.width = state.snore.bands.high + '%';
+
+        const matchBtn = document.getElementById('btn-match-mask');
+        const matchTxt = document.getElementById('match-mask-text');
+        const restoreBtn = document.getElementById('btn-restore-snore');
+
+        if (state.snore.matched) {
+          matchBtn.classList.add('active');
+          matchTxt.textContent = 'Match & Mask: Active';
+        } else {
+          matchBtn.classList.remove('active');
+          matchTxt.textContent = 'Match & Mask: Off';
+        }
+
+        if (state.snore.snapshot) restoreBtn.classList.remove('hidden');
+        else restoreBtn.classList.add('hidden');
+      }
+
+      let micStream = null, micCtx = null, pollId = null, countId = null;
+
+      function stopMicSample() {
+        clearInterval(pollId);
+        clearInterval(countId);
+        pollId = null; countId = null;
+        if (micStream) {
+          micStream.getTracks().forEach(function (t) { t.stop(); });
+          micStream = null;
+        }
+        if (micCtx) {
+          micCtx.close().catch(function () {});
+          micCtx = null;
+        }
+        state.snore.recording = false;
+        document.getElementById('rec-dot').classList.remove('recording');
+        document.getElementById('rec-btn-text').textContent = 'Record 5s Room Sample';
+        document.getElementById('sample-progress-box').classList.add('hidden');
+      }
+
+      function finishSnoreAnalysis(lowE, midE, highE, surgeDb, peakCount, customToast) {
+        const sum = Math.max(1, lowE + midE + highE);
+        const lowPct = Math.round((lowE / sum) * 100);
+        const midPct = Math.round((midE / sum) * 100);
+        const highPct = Math.max(0, 100 - lowPct - midPct);
+
+        let pid = 'low-rumble';
+        if (lowPct >= 40 && lowPct >= midPct) pid = 'low-rumble';
+        else if (midPct >= highPct) pid = 'mid-rumble';
+        else pid = 'high-flutter';
+
+        state.snore.hasSample = true;
+        state.snore.profileId = pid;
+        state.snore.bands = { low: lowPct, mid: midPct, high: highPct };
+        state.snore.surgeDb = surgeDb;
+        state.snore.peakCount = peakCount;
+        updateSnoreUI();
+        showToast(customToast || ('Remembered ' + peakCount + ' peak(s) • +' + surgeDb + ' dB'));
+      }
+
+      async function runRoomSample() {
+        if (state.snore.recording) {
+          stopMicSample();
+          showToast('Room sample stopped');
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          finishSnoreAnalysis(68, 22, 10, 19, 2, 'Mic unavailable — loaded demo snore peaks (+19 dB)');
+          return;
+        }
+
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+          });
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          micCtx = new Ctx();
+          const src = micCtx.createMediaStreamSource(micStream);
+          const analyser = micCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          analyser.smoothingTimeConstant = 0.45;
+          src.connect(analyser);
+
+          state.snore.recording = true;
+          document.getElementById('rec-dot').classList.add('recording');
+          document.getElementById('rec-btn-text').textContent = 'Stop Listening';
+
+          const pBox = document.getElementById('sample-progress-box');
+          const pFill = document.getElementById('sample-progress-fill');
+          const pTime = document.getElementById('sample-countdown-text');
+          const pStat = document.getElementById('sample-status-text');
+          pBox.classList.remove('hidden');
+          pStat.textContent = 'Scanning 50ms peak bursts...';
+
+          const bins = new Uint8Array(analyser.frequencyBinCount);
+          const binHz = (micCtx.sampleRate / 2) / bins.length;
+          const frames = [];
+          let maxL = 0, maxM = 0, maxH = 0, maxEnergy = 0;
+          const start = Date.now();
+
+          pollId = setInterval(function () {
+            analyser.getByteFrequencyData(bins);
+            let l = 0, cl = 0, m = 0, cm = 0, h = 0, ch = 0;
+            for (let i = 1; i < bins.length; i++) {
+              const hz = i * binHz;
+              const v = bins[i];
+              if (hz >= 65 && hz <= 240) { l += v; cl++; }
+              else if (hz > 240 && hz <= 1250) { m += v; cm++; }
+              else if (hz > 1250 && hz <= 5000) { h += v; ch++; }
+            }
+            const lv = cl ? l / cl : 0;
+            const mv = cm ? m / cm : 0;
+            const hv = ch ? h / ch : 0;
+            const en = lv * 1.25 + mv + hv * 0.75;
+            frames.push({ lv: lv, mv: mv, hv: hv, en: en });
+            if (lv > maxL) maxL = lv;
+            if (mv > maxM) maxM = mv;
+            if (hv > maxH) maxH = hv;
+            if (en > maxEnergy) {
+              maxEnergy = en;
+              pStat.textContent = 'Peak burst locked (' + Math.round(maxEnergy) + ' lvl)...';
+            }
+          }, 50);
+
+          countId = setInterval(function () {
+            const elapsed = Date.now() - start;
+            pFill.style.width = Math.min(100, (elapsed / 5000) * 100) + '%';
+            pTime.textContent = Math.max(0, (5000 - elapsed) / 1000).toFixed(1) + 's';
+
+            if (elapsed >= 5000) {
+              stopMicSample();
+              const sorted = frames.slice().sort(function (a, b) { return a.en - b.en; });
+              const floorN = Math.max(1, Math.floor(sorted.length * 0.35));
+              let floorSum = 0;
+              for (let i = 0; i < floorN; i++) floorSum += sorted[i].en;
+              const floor = floorSum / floorN;
+
+              const thresh = floor + Math.max(12, (maxEnergy - floor) * 0.48);
+              let bursts = 0, inBurst = false;
+              for (let i = 0; i < frames.length; i++) {
+                if (frames[i].en >= thresh && !inBurst) { bursts++; inBurst = true; }
+                else if (frames[i].en < thresh * 0.85) inBurst = false;
+              }
+              bursts = Math.max(1, bursts);
+              const surge = Math.min(32, Math.max(4, Math.round(20 * Math.log10(Math.max(1.2, maxEnergy / Math.max(4, floor))))));
+              finishSnoreAnalysis(maxL, maxM, maxH, surge, bursts);
+            }
+          }, 100);
+        } catch (e) {
+          stopMicSample();
+          showToast('Mic permission blocked — tap "Try Demo Snore"');
+        }
+      }
+
+      function toggleMatchMask() {
+        if (!state.snore.hasSample || !state.snore.profileId) return;
+        if (!state.snore.matched) {
+          state.snore.snapshot = {
+            gains: Object.assign({}, state.gains),
+            eq: Object.assign({}, state.eq),
+            masterVol: state.masterVol
+          };
+          const prof = SNORE_PROFILES[state.snore.profileId];
+          const boost = Math.min(1, Math.max(0, (state.snore.surgeDb - 8) / 20));
+          const nextGains = Object.assign({}, prof.gains);
+          nextGains.brown = Math.min(0.95, nextGains.brown + boost * 0.12);
+
+          const nextEq = Object.assign({}, prof.eq);
+          nextEq.bassDb = Math.min(16, nextEq.bassDb + Math.round(boost * 7) / 2);
+          nextEq.lowPassHz = Math.max(950, Math.round(nextEq.lowPassHz - boost * 350));
+
+          state.gains = nextGains;
+          state.eq = nextEq;
+          state.snore.matched = true;
+
+          syncAllDSP();
+          syncEQUI();
+          renderSoundTiles();
+          if (state.mixDrawerOpen) renderMixDrawer();
+          setMasterVolume(Math.max(state.masterVol, Math.min(68, Math.round(prof.vol + boost * 8))), true);
+          if (!state.isPlaying) startAudio();
+          updateSnoreUI();
+          showToast('Matched +' + state.snore.surgeDb + ' dB peak: ' + prof.tailor);
+        } else {
+          if (state.snore.snapshot) {
+            state.gains = Object.assign({}, state.snore.snapshot.gains);
+            state.eq = Object.assign({}, state.snore.snapshot.eq);
+            setMasterVolume(state.snore.snapshot.masterVol, true);
+          }
+          state.snore.matched = false;
+          state.snore.snapshot = null;
+          syncAllDSP();
+          syncEQUI();
+          renderSoundTiles();
+          if (state.mixDrawerOpen) renderMixDrawer();
+          updateSnoreUI();
+          showToast('Restored previous settings');
+        }
+      }
+
+      // =======================================================================
+      // 8. TIMER & ANDROID STUDIO KOTLIN SOURCE
+      // =======================================================================
+      function setSleepTimer(mins, silent) {
+        state.timerMins = mins;
+        document.querySelectorAll('.timer-btn').forEach(function (b) {
+          const isSel = parseInt(b.getAttribute('data-mins'), 10) === mins;
+          b.className = isSel ? 'timer-btn selected' : 'timer-btn';
+        });
+
+        const badge = document.getElementById('header-timer-badge');
+        const statusTxt = document.getElementById('timer-status-text');
+
+        if (mins === 0) {
+          state.timerEndMs = null;
+          state.fadeGain = 1.0;
+          pushDSPParams({ fade: 1.0 });
+          badge.classList.add('hidden');
+          statusTxt.textContent = 'Off';
+          if (!silent) showToast('Auto-fade timer turned off');
+        } else {
+          state.timerEndMs = Date.now() + mins * 60000;
+          state.fadeGain = 1.0;
+          pushDSPParams({ fade: 1.0 });
+          badge.classList.remove('hidden');
+          statusTxt.textContent = mins + 'm fade';
+          if (!silent) showToast('Fading out smoothly in ' + mins + ' minutes');
+        }
+      }
+
+      const KOTLIN_CODE = `package com.slumbermask.app
+
+import android.media.*
+import android.media.audiofx.BassBoost
+import android.media.audiofx.Equalizer
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.*
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.random.Random
+
+/**
+ * SlumberMask Native Android App (Kotlin + Jetpack Compose)
+ * - Pure tap-to-toggle masking tiles on front dashboard
+ * - Dedicated Mix Levels modal bottom sheet for track balance
+ * - Continuous stereo AudioTrack procedural synthesis + native Equalizer & BassBoost
+ */
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    background = Color(0xFF171412),
+                    surface = Color(0xFF231F1C),
+                    primary = Color(0xFFD49A6A),
+                    onBackground = Color(0xFFE8DFD3),
+                    onSurface = Color(0xFFE8DFD3)
+                )
+            ) {
+                SlumberMaskScreen()
+            }
+        }
+    }
+}
+
+object SlumberAudioEngine {
+    private const val SAMPLE_RATE = 48000
+    private var track: AudioTrack? = null
+    private var equalizer: Equalizer? = null
+    private var bassBoost: BassBoost? = null
+    private var job: Job? = null
+    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+
+    @Volatile var brownGain = 0.65
+    @Volatile var stoneRainGain = 0.0
+    @Volatile var shoreGain = 0.0
+    @Volatile var masterGain = 0.35
+
+    fun setBassStrength(strength: Short) {
+        bassBoost?.setStrength(strength.coerceIn(0, 1000))
+    }
+
+    fun setDarknessTilt(warmth: Float) {
+        val eq = equalizer ?: return
+        val bands = eq.numberOfBands.toInt()
+        val range = eq.bandLevelRange
+        for (i in 0 until bands) {
+            val ratio = i.toFloat() / (bands - 1).coerceAtLeast(1)
+            val level = ((1f - ratio * 2f) * warmth * range[1]).toInt().toShort()
+            eq.setBandLevel(i.toShort(), level.coerceIn(range[0], range[1]))
+        }
+    }
+
+    fun start() {
+        if (job?.isActive == true) return
+        val minBuf = AudioTrack.getMinBufferSize(
+            SAMPLE_RATE, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT
+        )
+        val audioTrack = AudioTrack.Builder()
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(SAMPLE_RATE)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                    .build()
+            )
+            .setBufferSizeInBytes(minBuf * 2)
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .build()
+
+        val sessionId = audioTrack.audioSessionId
+        equalizer = Equalizer(0, sessionId).apply { enabled = true }
+        bassBoost = BassBoost(0, sessionId).apply {
+            enabled = true
+            setStrength(350)
+        }
+
+        audioTrack.play()
+        track = audioTrack
+
+        job = scope.launch {
+            val buf = ShortArray(2048)
+            var brownL = 0.0; var brownR = 0.0
+            var wavePhase = 0.0
+            while (isActive) {
+                var i = 0
+                while (i < buf.size) {
+                    val wL = Random.nextDouble(-1.0, 1.0)
+                    val wR = Random.nextDouble(-1.0, 1.0)
+                    brownL = (brownL + 0.016 * wL) / 1.0165
+                    brownR = (brownR + 0.016 * wR) / 1.0165
+                    wavePhase += (2.0 * Math.PI * 0.095) / SAMPLE_RATE
+                    val swell = 0.45 + 0.35 * sin(wavePhase)
+
+                    val outL = ((brownL * 3.2 * brownGain + brownL * 2.6 * swell * shoreGain + wL * 0.14 * stoneRainGain) * masterGain).coerceIn(-1.0, 1.0)
+                    val outR = ((brownR * 3.2 * brownGain + brownR * 2.6 * swell * shoreGain + wR * 0.14 * stoneRainGain) * masterGain).coerceIn(-1.0, 1.0)
+
+                    buf[i] = (outL * Short.MAX_VALUE).toInt().toShort()
+                    buf[i + 1] = (outR * Short.MAX_VALUE).toInt().toShort()
+                    i += 2
+                }
+                audioTrack.write(buf, 0, buf.size)
+            }
+        }
+    }
+
+    fun stop() {
+        job?.cancel()
+        equalizer?.release()
+        bassBoost?.release()
+        track?.stop()
+        track?.release()
+        track = null
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SlumberMaskScreen() {
+    var playing by remember { mutableStateOf(false) }
+    var showMixDrawer by remember { mutableStateOf(false) }
+    var brown by remember { mutableFloatStateOf(0.65f) }
+    var stone by remember { mutableFloatStateOf(0.0f) }
+    var shore by remember { mutableFloatStateOf(0.0f) }
+    var volumePct by remember { mutableFloatStateOf(50f) }
+    val estDb = (42 + (volumePct / 100f) * 46).toInt()
+
+    Column(
+        modifier = Modifier.fillMaxSize().background(Color(0xFF171412)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("SlumberMask", color = Color(0xFFE8DFD3), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Button(onClick = {
+                if (playing) SlumberAudioEngine.stop() else SlumberAudioEngine.start()
+                playing = !playing
+            }) {
+                Text(if (playing) "Pause" else "Start Sleep Audio", color = Color(0xFF171412))
+            }
+        }
+
+        // Front Dashboard: Pure Tap-to-Toggle Tiles (No Track Volume Sliders Here)
+        Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF231F1C))) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Active Soundscape", color = Color(0xFFE8DFD3), fontWeight = FontWeight.SemiBold)
+                    OutlinedButton(onClick = { showMixDrawer = true }) {
+                        Text("Mix Levels", color = Color(0xFFD49A6A))
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = brown > 0f,
+                        onClick = { brown = if (brown > 0f) 0f else 0.65f; SlumberAudioEngine.brownGain = brown.toDouble() },
+                        label = { Text(if (brown > 0f) "Brown Noise • Active" else "Brown Noise • Off") }
+                    )
+                    FilterChip(
+                        selected = stone > 0f,
+                        onClick = { stone = if (stone > 0f) 0f else 0.60f; SlumberAudioEngine.stoneRainGain = stone.toDouble() },
+                        label = { Text(if (stone > 0f) "Rain on Stone • Active" else "Rain on Stone • Off") }
+                    )
+                }
+            }
+        }
+
+        if (showMixDrawer) {
+            ModalBottomSheet(onDismissRequest = { showMixDrawer = false }, containerColor = Color(0xFF231F1C)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Mix Levels", color = Color(0xFFE8DFD3), fontWeight = FontWeight.Bold)
+                    Text("Brown Noise: \${(brown * 100).toInt()}%", color = Color(0xFFE8DFD3))
+                    Slider(value = brown, valueRange = 0f..1f, onValueChange = { brown = it; SlumberAudioEngine.brownGain = it.toDouble() })
+                    Text("Rain on Stone: \${(stone * 100).toInt()}%", color = Color(0xFFE8DFD3))
+                    Slider(value = stone, valueRange = 0f..1f, onValueChange = { stone = it; SlumberAudioEngine.stoneRainGain = it.toDouble() })
+                    Text("Ocean Shore Waves: \${(shore * 100).toInt()}%", color = Color(0xFFE8DFD3))
+                    Slider(value = shore, valueRange = 0f..1f, onValueChange = { shore = it; SlumberAudioEngine.shoreGain = it.toDouble() })
+                }
+            }
+        }
+
+        Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF231F1C))) {
+            Column(Modifier.padding(14.dp)) {
+                Text("Sleep Safe Volume: \${volumePct.toInt()}% (~\$estDb dB)", color = Color(0xFFE8DFD3))
+                Slider(value = volumePct, valueRange = 0f..100f, onValueChange = {
+                    volumePct = it
+                    SlumberAudioEngine.masterGain = (it / 100f).toDouble().pow(1.65) * 0.85
+                })
+            }
+        }
+    }
+}`;
+
+      // =======================================================================
+      // 9. WIRE UP ALL EVENTS IMMEDIATELY
+      // =======================================================================
+      function init() {
+        renderSoundTiles();
+        syncEQUI();
+        setMasterVolume(state.masterVol, true);
+        document.getElementById('kotlin-code-block').textContent = KOTLIN_CODE;
+
+        // Tab Navigation
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const target = btn.getAttribute('data-tab');
+            ['sounds', 'eq', 'safe', 'apk'].forEach(function (t) {
+              document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+            });
+            document.querySelectorAll('.nav-btn').forEach(function (b) {
+              b.classList.toggle('active', b.getAttribute('data-tab') === target);
+            });
+            if (target === 'eq') drawEQCurve();
+          });
+        });
+
+        // Header "Just Help Me Sleep"
+        document.getElementById('btn-just-sleep').addEventListener('click', function () {
+          applyCombo('deep-brown', true);
+          setMasterVolume(54, true);
+          setSleepTimer(45, true);
+          showToast('Sleep mode: Deep Brown + Thunder • 54% • 45m fade');
+        });
+
+        // Quick Combos
+        document.querySelectorAll('.combo-card').forEach(function (c) {
+          c.addEventListener('click', function () {
+            applyCombo(c.getAttribute('data-combo'), false);
+          });
+        });
+
+        // Snore Guard
+        document.getElementById('btn-record-sample').addEventListener('click', runRoomSample);
+        document.getElementById('btn-demo-snore').addEventListener('click', function () {
+          if (state.snore.recording) stopMicSample();
+          const pBox = document.getElementById('sample-progress-box');
+          const pFill = document.getElementById('sample-progress-fill');
+          const pTime = document.getElementById('sample-countdown-text');
+          const pStat = document.getElementById('sample-status-text');
+          pBox.classList.remove('hidden');
+          pStat.textContent = 'Scanning intermittent snore bursts...';
+          pFill.style.width = '25%'; pTime.textContent = 'Peak 1...';
+          setTimeout(function () { pFill.style.width = '65%'; pTime.textContent = 'Pause...'; }, 300);
+          setTimeout(function () { pFill.style.width = '95%'; pTime.textContent = 'Peak 2 (+19 dB)...'; }, 600);
+          setTimeout(function () {
+            pBox.classList.add('hidden');
+            finishSnoreAnalysis(68, 22, 10, 19, 2, 'Demo: 2 snore peaks remembered (+19 dB surge)');
+          }, 900);
+        });
+        document.getElementById('btn-match-mask').addEventListener('click', toggleMatchMask);
+        document.getElementById('btn-restore-snore').addEventListener('click', toggleMatchMask);
+
+        // Mix Levels Drawer Controls
+        document.getElementById('btn-open-mix-levels').addEventListener('click', openMixDrawer);
+        document.getElementById('btn-bar-mix').addEventListener('click', openMixDrawer);
+        document.getElementById('btn-close-mix-drawer').addEventListener('click', closeMixDrawer);
+        document.getElementById('mix-drawer-backdrop').addEventListener('click', closeMixDrawer);
+        document.getElementById('btn-mute-all').addEventListener('click', function () {
+          for (const k in state.gains) state.gains[k] = 0;
+          pushDSPParams({ gains: Object.assign({}, state.gains) });
+          renderSoundTiles();
+          if (state.mixDrawerOpen) renderMixDrawer();
+          showToast('All channels muted');
+        });
+
+        // EQ Sliders & Presets
+        document.getElementById('slider-lowpass').addEventListener('input', function (e) {
+          const hz = sliderToHz(parseFloat(e.target.value));
+          state.eq.lowPassHz = hz;
+          document.getElementById('val-lowpass').textContent = hz.toLocaleString() + ' Hz';
+          pushDSPParams({ eq: { lowPassHz: hz } });
+          drawEQCurve();
+        });
+        document.getElementById('slider-bass').addEventListener('input', function (e) {
+          const db = parseFloat(e.target.value);
+          state.eq.bassDb = db;
+          document.getElementById('val-bass').textContent = (db >= 0 ? '+' : '') + db.toFixed(1) + ' dB';
+          pushDSPParams({ eq: { bassDb: db } });
+          drawEQCurve();
+        });
+        document.getElementById('slider-mid').addEventListener('input', function (e) {
+          const db = parseFloat(e.target.value);
+          state.eq.midDb = db;
+          document.getElementById('val-mid').textContent = (db >= 0 ? '+' : '') + db.toFixed(1) + ' dB';
+          pushDSPParams({ eq: { midDb: db } });
+          drawEQCurve();
+        });
+        document.getElementById('slider-treble').addEventListener('input', function (e) {
+          const db = parseFloat(e.target.value);
+          state.eq.trebleDb = db;
+          document.getElementById('val-treble').textContent = (db >= 0 ? '+' : '') + db.toFixed(1) + ' dB';
+          pushDSPParams({ eq: { trebleDb: db } });
+          drawEQCurve();
+        });
+
+        document.querySelectorAll('.eq-preset-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const mode = btn.getAttribute('data-eq');
+            if (mode === 'warm-bedtime') state.eq = { lowPassHz: 3200, bassDb: 5.0, midDb: -1.5, trebleDb: -4.5 };
+            else if (mode === 'snore-shield') state.eq = { lowPassHz: 1950, bassDb: 9.0, midDb: 2.5, trebleDb: -6.5 };
+            else if (mode === 'flat') state.eq = { lowPassHz: 11000, bassDb: 0.0, midDb: 0.0, trebleDb: 0.0 };
+            pushDSPParams({ eq: Object.assign({}, state.eq) });
+            syncEQUI();
+            showToast('EQ preset applied');
+          });
+        });
+
+        // Sleep Safe Volume, Safe Cap, & Timer
+        document.getElementById('slider-safe-vol').addEventListener('input', function (e) {
+          setMasterVolume(parseInt(e.target.value, 10), false);
+        });
+        document.getElementById('slider-transport-vol').addEventListener('input', function (e) {
+          setMasterVolume(parseInt(e.target.value, 10), false);
+        });
+        document.getElementById('btn-set-safe-55').addEventListener('click', function () {
+          setMasterVolume(55, true);
+          showToast('Set Safe Sleep Level (55% / ~67 dB)');
+        });
+
+        const capSwitch = document.getElementById('toggle-safe-cap');
+        capSwitch.addEventListener('click', function () {
+          state.safeCapOn = !state.safeCapOn;
+          capSwitch.classList.toggle('on', state.safeCapOn);
+          if (state.safeCapOn && state.masterVol > 68) {
+            setMasterVolume(68, true);
+            showToast('Overnight Safe Cap clamped volume to 68%');
+          } else {
+            showToast(state.safeCapOn ? 'Overnight Safe Cap Enabled (Max 68%)' : 'Overnight Safe Cap Unlocked');
+          }
+        });
+
+        document.querySelectorAll('.timer-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            setSleepTimer(parseInt(b.getAttribute('data-mins'), 10), false);
+          });
+        });
+
+        setInterval(function () {
+          if (!state.timerEndMs) return;
+          const rem = state.timerEndMs - Date.now();
+          if (rem <= 0) {
+            state.timerEndMs = null;
+            state.fadeGain = 1.0;
+            pushDSPParams({ fade: 1.0 });
+            document.getElementById('header-timer-badge').classList.add('hidden');
+            document.getElementById('timer-status-text').textContent = 'Finished';
+            if (state.isPlaying) pauseAudio();
+            showToast('Sleep timer finished — Sleep well');
+            return;
+          }
+          if (rem <= 30000 && state.isPlaying) {
+            state.fadeGain = Math.max(0.001, rem / 30000);
+            pushDSPParams({ fade: state.fadeGain });
+          }
+          const secs = Math.ceil(rem / 1000);
+          const m = Math.floor(secs / 60);
+          const s = secs % 60;
+          document.getElementById('header-timer-clock').textContent =
+            String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }, 500);
+
+        // Bottom Bar Play/Pause & Manual Lock
+        document.getElementById('btn-play-pause').addEventListener('click', togglePlayPause);
+        document.getElementById('btn-bar-lock').addEventListener('click', function () {
+          if (state.isPlaying) {
+            showToast('Play bar remains locked while audio plays');
+            return;
+          }
+          state.barManuallyLocked = !state.barManuallyLocked;
+          updateTransportUI();
+          showToast(state.barManuallyLocked ? 'Play bar pinned at bottom' : 'Play bar unlocked');
+        });
+
+        // Copy Kotlin Code
+        document.getElementById('btn-copy-kotlin').addEventListener('click', function () {
+          const ta = document.createElement('textarea');
+          ta.value = KOTLIN_CODE;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('Kotlin code copied to clipboard');
+          } catch (e) {
+            showToast('Select text in code box to copy');
+          }
+          document.body.removeChild(ta);
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
+```
