@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#171412" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SlumberMask" />
+  <title>SlumberMask • Cozy Bedside Soundscape & Masking</title>
+  <link id="pwa-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23171412'/%3E%3Ccircle cx='256' cy='256' r='186' fill='none' stroke='%23D49A6A' stroke-opacity='0.28' stroke-width='10'/%3E%3Cpath d='M308 154a104 104 0 1 0 92 152 88 88 0 1 1-92-152z' fill='%23D49A6A'/%3E%3Cpath d='M160 356c32-18 64 18 96 0s64 18 96 0' fill='none' stroke='%238FA889' stroke-width='14' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg: #171412;
+      --surface: #231F1C;
+      --surface-elev: #2C2723;
+      --surface-soft: #1D1A17;
+      --border: #38312C;
+      --border-strong: #4B413A;
+      --text: #E8DFD3;
+      --text-muted: #A99E90;
+      --text-dim: #7D7367;
+      --accent: #D49A6A;
+      --accent-soft: rgba(212, 154, 106, 0.16);
+      --sage: #8FA889;
+      --sage-soft: rgba(143, 168, 137, 0.16);
+      --amber: #D9A75A;
+      --rose: #C9766B;
+      --rose-soft: rgba(201, 118, 107, 0.16);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 176px;
+    }
+
+    /* Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(23, 20, 18, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface-elev);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .btn-sleep-now {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(212, 154, 106, 0.4);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-sleep-now:active {
+      transform: scale(0.97);
+    }
+
+    /* Main Content */
+    .main-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 3px 0 0 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-elev);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .badge-sage {
+      background: var(--sage-soft);
+      color: var(--sage);
+      border-color: rgba(143, 168, 137, 0.35);
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(212, 154, 106, 0.35);
+    }
+
+    .badge-rose {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: rgba(201, 118, 107, 0.35);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elev);
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #171412;
+      border-color: var(--accent);
+    }
+
+    .btn-sage {
+      background: var(--sage);
+      color: #171412;
+      border-color: var(--sage);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Quick Combos Horizontal Strip */
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .combo-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .combo-row::-webkit-scrollbar { display: none; }
+
+    .combo-chip {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .combo-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Dashboard Sound Grid (Zero Sliders on Front Page!) */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .sound-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 112px;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .sound-tile:active {
+      transform: scale(0.985);
+    }
+
+    .sound-tile.active {
+      background: var(--surface-elev);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(212, 154, 106, 0.25);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tile-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+    }
+
+    .sound-tile.active .tile-icon {
+      background: var(--accent-soft);
+      border-color: rgba(212, 154, 106, 0.4);
+    }
+
+    .tile-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+
+    .sound-tile.active .tile-status {
+      background: var(--sage-soft);
+      color: var(--sage);
+      border-color: rgba(143, 168, 137, 0.35);
+    }
+
+    .tile-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .tile-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Snore Guard */
+    .snore-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    .snore-result {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .snore-result.visible {
+      display: block;
+    }
+
+    .band-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .band-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 8px;
+    }
+
+    .band-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .band-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Sandbox Iframe Notice */
+    .sandbox-notice {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(217, 167, 90, 0.12);
+      border: 1px solid rgba(217, 167, 90, 0.35);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .sandbox-notice.visible {
+      display: block;
+    }
+
+    /* Sliders (Used in EQ, Sleep Safe, Transport, and Mix Drawer) */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      outline: none;
+      touch-action: pan-y;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+    }
+
+    .eq-control {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .eq-control:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .eq-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    /* Toggle Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+    }
+
+    .toggle-btn {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: transform 0.18s, background 0.18s;
+    }
+
+    .toggle-btn.on {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+    }
+
+    .toggle-btn.on::after {
+      transform: translateX(20px);
+      background: var(--sage);
+    }
+
+    /* Timer Pills */
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .timer-pill {
+      padding: 9px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .timer-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Locked Bottom Transport Bar + Bottom Tab Nav */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 30;
+      background: rgba(23, 20, 18, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+    }
+
+    .transport-bar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .transport-bar.locked {
+      background: #221D19;
+      border-top: 1px solid rgba(212, 154, 106, 0.45);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .transport-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .play-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #171412;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .play-btn.playing {
+      background: var(--sage);
+    }
+
+    .transport-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .transport-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .transport-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .transport-vol-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .nav-tab {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Slide-Up Mix Levels Modal Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 8, 7, 0.72);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      background: var(--surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-body {
+      padding: 14px 18px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mix-row {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .mix-row.active-channel {
+      border-color: rgba(212, 154, 106, 0.45);
+      background: var(--surface-elev);
+    }
+
+    .mix-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .stepper-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    pre.code-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow-x: auto;
+      max-height: 280px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SlumberMask</div>
+          <div class="brand-sub">Warm Bedside Soundscape</div>
+        </div>
+      </div>
+      <button type="button" class="btn-sleep-now" id="btnSleepNow">
+        <span>✦</span> Just Help Me Sleep
+      </button>
+    </header>
+
+    <main class="main-content">
+      <!-- TAB 1: SOUNDS DASHBOARD (ZERO SLIDERS) -->
+      <section class="tab-panel active" id="panel-sounds">
+        <!-- Quick Bedtime Combos -->
+        <div>
+          <div class="section-label">
+            <span>Cozy Bedtime Blends</span>
+            <span id="activeCountLabel">1 Active</span>
+          </div>
+          <div class="combo-row" id="comboRow">
+            <button type="button" class="combo-chip active" data-preset="brown_cocoon">Deep Sleep Brown</button>
+            <button type="button" class="combo-chip" data-preset="rain_stone">Rain on Stone</button>
+            <button type="button" class="combo-chip" data-preset="shore_rain">Shore &amp; Rain</button>
+            <button type="button" class="combo-chip" data-preset="faucet_stone">Faucet on Stone</button>
+            <button type="button" class="combo-chip" data-preset="tin_storm">Tin Roof &amp; Thunder</button>
+          </div>
+        </div>
+
+        <!-- Active Soundscape Dashboard Header -->
+        <div class="card" style="padding: 14px 16px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+            <div>
+              <div class="card-title">Soundscape Dashboard</div>
+              <div class="card-desc">Tap tiles to turn layers on or off</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnOpenMix">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>
+                <line x1="17" y1="16" x2="23" y2="16"/>
+              </svg>
+              Mix Levels
+            </button>
+          </div>
+        </div>
+
+        <!-- 8 Tap-to-Toggle Tiles (Zero Sliders, Zero Percentages) -->
+        <div class="sound-grid" id="soundGrid"></div>
+
+        <!-- Room Sample & Snore Guard -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Room Sample &amp; Snore Guard</h2>
+              <p class="card-desc">Tracks peak snore bursts over 5s and tailors warm counter-masking.</p>
+            </div>
+            <span class="badge" id="snoreStatusBadge">Ready</span>
+          </div>
+
+          <div class="snore-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btnRecordSnore">Record 5s Room Sample</button>
+            <button type="button" class="btn btn-sm" id="btnDemoSnore">Try Demo Snore</button>
+          </div>
+
+          <div class="sandbox-notice" id="sandboxMicNotice">
+            <strong>Embedded Frame Detected:</strong> This page is running inside an embedded frame (such as Google Sites) that blocks microphone access and PWA installation. Open the <strong>App &amp; APK</strong> tab below to download the standalone <code>index.html</code> file so you can host it directly for full mic access and Chrome home-screen installation.
+          </div>
+
+          <div class="progress-track" id="snoreProgressTrack" style="display: none;">
+            <div class="progress-fill" id="snoreProgressFill"></div>
+          </div>
+
+          <div class="snore-result" id="snoreResultBox">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+              <strong style="font-size: 13px; color: var(--accent);" id="snoreProfileTitle">Low Rumble Peaks (~135 Hz)</strong>
+              <span class="badge badge-accent" id="snorePeakBadge">+16 dB Surge • 3 Peaks</span>
+            </div>
+            <p class="card-desc" id="snoreProfileDesc" style="margin-top: 4px;">
+              Captured intermittent low-frequency snoring bursts above the quiet room floor.
+            </p>
+            <div class="band-bars">
+              <div class="band-box">
+                <div class="band-label">Low Rumble</div>
+                <div class="band-val" id="bandLowVal">68%</div>
+              </div>
+              <div class="band-box">
+                <div class="band-label">Mid Throat</div>
+                <div class="band-val" id="bandMidVal">24%</div>
+              </div>
+              <div class="band-box">
+                <div class="band-label">High Flutter</div>
+                <div class="band-val" id="bandHighVal">8%</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sage btn-sm" id="btnMatchMask">One-Press Match &amp; Mask</button>
+              <button type="button" class="btn btn-sm" id="btnRestoreMask" style="display: none;">Restore Previous Mix</button>
+            </div>
+          </div>
+
+          <div style="font-size: 11px; color: var(--text-dim); margin-top: 10px;">
+            Processed 100% locally in memory—no audio is ever recorded to disk or uploaded.
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: EQ & TONE -->
+      <section class="tab-panel" id="panel-eq">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Warmth &amp; Frequency Shaping</h2>
+              <p class="card-desc">Zero-crackle sample-smoothed biquad filters</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnResetEq">Reset Flat</button>
+          </div>
+
+          <!-- Live Frequency Curve SVG -->
+          <div style="background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; margin-bottom: 12px;">
+            <svg id="eqSvg" viewBox="0 0 320 96" width="100%" height="96" style="display: block;">
+              <line x1="0" y1="48" x2="320" y2="48" stroke="#38312C" stroke-dasharray="3 3" stroke-width="1"/>
+              <line x1="80" y1="0" x2="80" y2="96" stroke="#2C2723" stroke-width="1"/>
+              <line x1="160" y1="0" x2="160" y2="96" stroke="#2C2723" stroke-width="1"/>
+              <line x1="240" y1="0" x2="240" y2="96" stroke="#2C2723" stroke-width="1"/>
+              <path id="eqAreaPath" d="" fill="rgba(212, 154, 106, 0.16)" />
+              <path id="eqCurvePath" d="" fill="none" stroke="#D49A6A" stroke-width="2.5" stroke-linecap="round"/>
+              <text x="6" y="90" fill="#7D7367" font-size="9">60Hz</text>
+              <text x="145" y="90" fill="#7D7367" font-size="9">1kHz</text>
+              <text x="285" y="90" fill="#7D7367" font-size="9">10kHz</text>
+            </svg>
+          </div>
+
+          <div class="eq-control">
+            <div class="eq-row-top">
+              <span>Darkness Low-Pass Cutoff</span>
+              <strong style="color: var(--accent);" id="valLowpass">2,400 Hz</strong>
+            </div>
+            <input type="range" id="sliderLowpass" min="140" max="12000" step="20" value="2400" />
+          </div>
+
+          <div class="eq-control">
+            <div class="eq-row-top">
+              <span>Sub / Bass Warmth (100 Hz)</span>
+              <strong style="color: var(--accent);" id="valBass">+4.0 dB</strong>
+            </div>
+            <input type="range" id="sliderBass" min="-12" max="16" step="0.5" value="4" />
+          </div>
+
+          <div class="eq-control">
+            <div class="eq-row-top">
+              <span>Snore / Speech Masking (1 kHz)</span>
+              <strong style="color: var(--accent);" id="valMid">-1.5 dB</strong>
+            </div>
+            <input type="range" id="sliderMid" min="-12" max="12" step="0.5" value="-1.5" />
+          </div>
+
+          <div class="eq-control">
+            <div class="eq-row-top">
+              <span>Treble &amp; Hiss Softener (4.5 kHz)</span>
+              <strong style="color: var(--accent);" id="valTreble">-4.0 dB</strong>
+            </div>
+            <input type="range" id="sliderTreble" min="-18" max="6" step="0.5" value="-4" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SLEEP SAFE & TIMER -->
+      <section class="tab-panel" id="panel-safe">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Overnight Hearing Protection</h2>
+              <p class="card-desc">Synchronized with your master volume slider</p>
+            </div>
+            <span class="badge badge-sage" id="safeBadgeDetail">~56 dB • Safe</span>
+          </div>
+
+          <div style="background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px;">
+              <span>Estimated Bedside Level</span>
+              <strong id="safeDbReadout">56 dB SPL (WHO 8h Safe)</strong>
+            </div>
+            <div class="progress-track" style="margin-top: 0;">
+              <div class="progress-fill" id="safeMeterFill" style="width: 48%; background: var(--sage);"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-dim); margin-top: 5px;">
+              <span>Quiet (40 dB)</span>
+              <span>Safe Cap (68%)</span>
+              <span>Loud (85+ dB)</span>
+            </div>
+          </div>
+
+          <div class="eq-control" style="padding-top: 0;">
+            <div class="eq-row-top">
+              <span>Master Bedside Volume</span>
+              <strong style="color: var(--accent);" id="safeVolPercent">48%</strong>
+            </div>
+            <input type="range" id="safeVolSlider" min="0" max="100" step="1" value="48" />
+          </div>
+
+          <div class="switch-row">
+            <div>
+              <div style="font-size: 13.5px; font-weight: 600;">Overnight Safe Cap (68% Max)</div>
+              <div style="font-size: 12px; color: var(--text-muted);">Prevents accidental loud volume spikes while half-asleep</div>
+            </div>
+            <button type="button" class="toggle-btn on" id="toggleSafeCap" aria-label="Toggle Overnight Safe Cap"></button>
+          </div>
+
+          <div style="margin-top: 8px;">
+            <button type="button" class="btn btn-sm" id="btnSetGentleSleep" style="width: 100%;">
+              Set Gentle Overnight Level (45%)
+            </button>
+          </div>
+        </div>
+
+        <!-- Auto-Fade Sleep Timer -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Auto-Fade Sleep Timer</h2>
+              <p class="card-desc">Gently fades volume down over the final 60 seconds</p>
+            </div>
+            <span class="badge" id="timerBadge">Continuous</span>
+          </div>
+          <div class="timer-grid" id="timerGrid">
+            <button type="button" class="timer-pill active" data-mins="0">Off</button>
+            <button type="button" class="timer-pill" data-mins="30">30m</button>
+            <button type="button" class="timer-pill" data-mins="60">60m</button>
+            <button type="button" class="timer-pill" data-mins="90">90m</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: STANDALONE INSTALL & ANDROID APK -->
+      <section class="tab-panel" id="panel-apk">
+        <!-- Standalone Install Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Install as Standalone Android Web App</h2>
+              <p class="card-desc">Unlocks full microphone access &amp; Chrome home-screen installation</p>
+            </div>
+            <span class="badge badge-sage">PWA Ready</span>
+          </div>
+          <p class="card-desc" style="margin-bottom: 12px;">
+            Google Sites embeds pages inside a restricted frame that blocks microphone permissions and Chrome's app installer. Save this standalone <code>index.html</code> file and drop it onto any free HTTPS host (such as <strong>Netlify Drop</strong>, <strong>Tiiny.host</strong>, or <strong>GitHub Pages</strong>):
+          </p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnDownloadHtml">Download Standalone index.html</button>
+            <button type="button" class="btn btn-sm" id="btnCopyHtml">Copy Full HTML</button>
+          </div>
+          <ol style="font-size: 12px; color: var(--text-muted); padding-left: 18px; margin: 12px 0 0 0; line-height: 1.6;">
+            <li>Tap <strong>Download Standalone index.html</strong> above.</li>
+            <li>Upload that single file to <strong>app.netlify.com/drop</strong> or <strong>tiiny.host</strong>.</li>
+            <li>Open your new <code>https://</code> link in <strong>Android Chrome</strong>, allow microphone access, and tap <strong>⋮ → Add to Home screen / Install</strong>.</li>
+          </ol>
+        </div>
+
+        <!-- Native Kotlin Source Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Native Android Studio Kotlin Code</h2>
+              <p class="card-desc">Stereo AudioTrack + Equalizer + BassBoost + Safe Cap</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnCopyKotlin">Copy Kotlin</button>
+          </div>
+          <pre class="code-box" id="kotlinCodeBox">// MainActivity.kt — SlumberMask Native Android Audio Engine
+package com.example.slumbermask
+
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import android.media.audiofx.BassBoost
+import android.media.audiofx.Equalizer
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import kotlin.math.tanh
+import kotlin.random.Random
+
+class SlumberAudioEngine {
+    private val sampleRate = 44100
+    @Volatile var isPlaying = false
+    @Volatile var brownGain = 0.65f
+    @Volatile var rainGain = 0.35f
+    @Volatile var masterGain = 0.48f
+    @Volatile var safeCapEnabled = true
+
+    private var track: AudioTrack? = null
+    private var bassBoost: BassBoost? = null
+    private var equalizer: Equalizer? = null
+
+    fun start() {
+        if (isPlaying) return
+        isPlaying = true
+        val minBuf = AudioTrack.getMinBufferSize(
+            sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT
+        )
+        track = AudioTrack.Builder()
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(sampleRate)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                    .build()
+            )
+            .setBufferSizeInBytes(minBuf * 2)
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .build()
+
+        val sessionId = track!!.audioSessionId
+        bassBoost = BassBoost(0, sessionId).apply { setStrength(450); enabled = true }
+        equalizer = Equalizer(0, sessionId).apply { enabled = true }
+        track?.play()
+
+        Thread {
+            val buffer = ShortArray(2048)
+            var bL = 0.0; var bR = 0.0
+            while (isPlaying) {
+                val cap = if (safeCapEnabled) minOf(masterGain, 0.68f) else masterGain
+                for (i in buffer.indices step 2) {
+                    val wL = Random.nextDouble(-1.0, 1.0)
+                    val wR = Random.nextDouble(-1.0, 1.0)
+                    bL = (bL + 0.02 * wL) / 1.02
+                    bR = (bR + 0.02 * wR) / 1.02
+                    val mixL = tanh((bL * 3.2 * brownGain + wL * 0.25 * rainGain) * cap)
+                    val mixR = tanh((bR * 3.2 * brownGain + wR * 0.25 * rainGain) * cap)
+                    buffer[i] = (mixL * Short.MAX_VALUE).toInt().toShort()
+                    buffer[i + 1] = (mixR * Short.MAX_VALUE).toInt().toShort()
+                }
+                track?.write(buffer, 0, buffer.size)
+            }
+        }.start()
+    }
+
+    fun stop() {
+        isPlaying = false
+        track?.stop(); track?.release(); track = null
+        bassBoost?.release(); equalizer?.release()
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    private val engine = SlumberAudioEngine()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            var playing by remember { mutableStateOf(false) }
+            var vol by remember { mutableFloatStateOf(0.48f) }
+            Surface(modifier = Modifier.fillMaxSize()) {
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text("SlumberMask Bedside Engine", style = MaterialTheme.typography.headlineSmall)
+                    Button(onClick = {
+                        if (playing) engine.stop() else engine.start()
+                        playing = !playing
+                    }) { Text(if (playing) "Pause" else "Start Sleep Soundscape") }
+                    Slider(value = vol, onValueChange = { vol = it; engine.masterGain = it })
+                }
+            }
+        }
+    }
+    override fun onDestroy() { super.onDestroy(); engine.stop() }
+}</pre>
+        </div>
+      </section>
+    </main>
+
+    <!-- Locked Bottom Transport Bar + Navigation Tabs -->
+    <div class="bottom-dock">
+      <div class="transport-bar" id="transportBar">
+        <div class="transport-top">
+          <button type="button" class="play-btn" id="btnPlayPause" aria-label="Play or Pause">▶</button>
+          <div class="transport-meta">
+            <div class="transport-title" id="transportMixSummary">Deep Sleep Brown</div>
+            <div class="transport-sub">
+              <span id="transportLockState">Ready to play</span>
+              <span>•</span>
+              <span id="transportSafePill" style="color: var(--sage); font-weight: 600;">48% • Safe</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnTransportMix">Mix</button>
+        </div>
+        <div class="transport-vol-row">
+          <span style="font-size: 12px; color: var(--text-muted);">Vol</span>
+          <input type="range" id="transportVolSlider" min="0" max="100" step="1" value="48" />
+          <span style="font-size: 12px; font-weight: 600; min-width: 34px; text-align: right;" id="transportVolLabel">48%</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main Navigation">
+        <button type="button" class="nav-tab active" data-tab="sounds">
+          <span>◐</span>
+          <span>Sounds</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="eq">
+          <span>≋</span>
+          <span>EQ &amp; Tone</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="safe">
+          <span>☾</span>
+          <span>Sleep Safe</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="apk">
+          <span>⊞</span>
+          <span>App &amp; APK</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Dedicated Mix Levels Slide-Up Drawer (Only Place with Track Sliders) -->
+    <div class="drawer-backdrop" id="mixDrawerBackdrop">
+      <div class="drawer-sheet" role="dialog" aria-modal="true" aria-labelledby="mixDrawerTitle">
+        <div class="drawer-header">
+          <div>
+            <div class="card-title" id="mixDrawerTitle">Mix Levels</div>
+            <div class="card-desc">Fine-tune individual sound layer balances</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-sm" id="btnMuteAllLayers">Mute All</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnCloseMix">Done</button>
+          </div>
+        </div>
+        <div class="drawer-body" id="mixDrawerBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // 0. Inject Dynamic Web App Manifest for Standalone Chrome PWA Install
+      try {
+        var iconHref = document.getElementById("pwa-icon").getAttribute("href");
+        var manifestObj = {
+          name: "SlumberMask • Bedside Soundscape",
+          short_name: "SlumberMask",
+          description: "Zero-crackle procedural sleep masking soundscape with Snore Guard and Sleep Safe protection.",
+          start_url: "./",
+          scope: "./",
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#171412",
+          theme_color: "#171412",
+          icons: [
+            { src: iconHref, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconHref, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        var manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        document.getElementById("pwa-manifest").setAttribute("href", URL.createObjectURL(manifestBlob));
+      } catch (e) {}
+
+      // Detect if running inside a cross-origin iframe (such as Google Sites)
+      var isEmbeddedFrame = false;
+      try {
+        isEmbeddedFrame = window.self !== window.top;
+      } catch (e) {
+        isEmbeddedFrame = true;
+      }
+      if (isEmbeddedFrame) {
+        var sbNotice = document.getElementById("sandboxMicNotice");
+        if (sbNotice) sbNotice.classList.add("visible");
+      }
+
+      // 1. Channel Definitions
+      var CHANNELS = [
+        { id: "brown",  name: "Brown Noise",          sub: "Deep warm rumble",      icon: "🟤", def: 0.68 },
+        { id: "pink",   name: "Pink Noise",           sub: "Balanced soft hush",    icon: "🌸", def: 0.45 },
+        { id: "rain",   name: "Outdoor Rain",         sub: "Steady garden rainfall",icon: "🌧️", def: 0.55 },
+        { id: "stone",  name: "Rain on Stone",        sub: "Mineral courtyard drops",icon: "🪨", def: 0.55 },
+        { id: "tin",    name: "Rain on Tin Roof",     sub: "Cozy cabin resonance",  icon: "🏠", def: 0.50 },
+        { id: "shore",  name: "Ocean Shore Waves",    sub: "Slow rolling surf",     icon: "🌊", def: 0.60 },
+        { id: "faucet", name: "Water Faucet on Stone",sub: "Steady basin stream",   icon: "🚰", def: 0.50 },
+        { id: "thunder",name: "Distant Thunder",      sub: "Low horizon rumbles",   icon: "⛈️", def: 0.40 }
+      ];
+
+      var PRESETS = {
+        brown_cocoon: { brown: 0.72, pink: 0.18 },
+        rain_stone:   { stone: 0.65, rain: 0.35, brown: 0.25 },
+        shore_rain:   { shore: 0.68, rain: 0.42, brown: 0.20 },
+        faucet_stone: { faucet: 0.62, stone: 0.32, brown: 0.22 },
+        tin_storm:    { tin: 0.60, thunder: 0.48, brown: 0.30 }
+      };
+
+      // 2. App State
+      var state = {
+        isPlaying: false,
+        masterVol: 0.48,
+        safeCap: true,
+        activePreset: "brown_cocoon",
+        levels: { brown: 0.72, pink: 0.18, rain: 0, stone: 0, tin: 0, shore: 0, faucet: 0, thunder: 0 },
+        memory: { brown: 0.72, pink: 0.45, rain: 0.55, stone: 0.65, tin: 0.60, shore: 0.68, faucet: 0.62, thunder: 0.48 },
+        eq: { lowpass: 2400, bass: 4.0, mid: -1.5, treble: -4.0 },
+        timerMins: 0,
+        timerEndAt: 0,
+        snore: {
+          recording: false,
+          hasProfile: false,
+          matched: false,
+          profileTitle: "",
+          profileDesc: "",
+          peakSurgeDb: 0,
+          peakCount: 0,
+          bands: { low: 0, mid: 0, high: 0 },
+          snapshot: null
+        }
+      };
+
+      // 3. Zero-Crackle Continuous Stereo Web Audio DSP Engine
+      var audioCtx = null;
+      var scriptNode = null;
+
+      // Smoothed DSP parameters
+      var smoothGains = { brown: 0, pink: 0, rain: 0, stone: 0, tin: 0, shore: 0, faucet: 0, thunder: 0, master: 0 };
+
+      // Oscillator & Filter internal states
+      var dsp = {
+        bL: 0, bR: 0,
+        p0L: 0, p1L: 0, p2L: 0, p0R: 0, p1R: 0, p2R: 0,
+        rLpL: 0, rLpR: 0,
+        stoneEnvL: 0, stoneEnvR: 0, stoneBpL1: 0, stoneBpL2: 0, stoneBpR1: 0, stoneBpR2: 0,
+        tinBpL1: 0, tinBpL2: 0, tinBpR1: 0, tinBpR2: 0,
+        shorePhase: 0, shoreLpL: 0, shoreLpR: 0,
+        faucetBpL1: 0, faucetBpL2: 0, faucetBpR1: 0, faucetBpR2: 0, faucetMod: 0,
+        thEnv: 0, thLpL: 0, thLpR: 0,
+        // DC Blocker
+        dcInL: 0, dcOutL: 0, dcInR: 0, dcOutR: 0,
+        // 4 Biquad stages (L & R) with per-sample smoothed coefficients
+        bq: [
+          { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, tb0: 1, tb1: 0, tb2: 0, ta1: 0, ta2: 0, z1L: 0, z2L: 0, z1R: 0, z2R: 0 },
+          { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, tb0: 1, tb1: 0, tb2: 0, ta1: 0, ta2: 0, z1L: 0, z2L: 0, z1R: 0, z2R: 0 },
+          { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, tb0: 1, tb1: 0, tb2: 0, ta1: 0, ta2: 0, z1L: 0, z2L: 0, z1R: 0, z2R: 0 },
+          { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, tb0: 1, tb1: 0, tb2: 0, ta1: 0, ta2: 0, z1L: 0, z2L: 0, z1R: 0, z2R: 0 }
+        ]
+      };
+
+      function updateTargetBiquads(sr) {
+        // Stage 0: Low-pass darkness cutoff
+        var f0 = Math.max(120, Math.min(sr * 0.45, state.eq.lowpass));
+        var w0 = 2 * Math.PI * f0 / sr;
+        var cos0 = Math.cos(w0), sin0 = Math.sin(w0);
+        var alpha0 = sin0 / (2 * 0.7071);
+        var a0_0 = 1 + alpha0;
+        dsp.bq[0].tb0 = ((1 - cos0) / 2) / a0_0;
+        dsp.bq[0].tb1 = (1 - cos0) / a0_0;
+        dsp.bq[0].tb2 = ((1 - cos0) / 2) / a0_0;
+        dsp.bq[0].ta1 = (-2 * cos0) / a0_0;
+        dsp.bq[0].ta2 = (1 - alpha0) / a0_0;
+
+        // Stage 1: Low-shelf Bass 100 Hz
+        setPeakingOrShelf(dsp.bq[1], "lowshelf", 100, state.eq.bass, 0.8, sr);
+        // Stage 2: Peaking Mid 1000 Hz
+        setPeakingOrShelf(dsp.bq[2], "peaking", 1000, state.eq.mid, 1.0, sr);
+        // Stage 3: High-shelf Treble 4500 Hz
+        setPeakingOrShelf(dsp.bq[3], "highshelf", 4500, state.eq.treble, 0.8, sr);
+      }
+
+      function setPeakingOrShelf(stage, type, freq, dbGain, q, sr) {
+        var A = Math.pow(10, dbGain / 40);
+        var w0 = 2 * Math.PI * freq / sr;
+        var cosw = Math.cos(w0), sinw = Math.sin(w0);
+        var b0, b1, b2, a0, a1, a2;
+        if (type === "peaking") {
+          var alpha = sinw / (2 * q);
+          b0 = 1 + alpha * A;
+          b1 = -2 * cosw;
+          b2 = 1 - alpha * A;
+          a0 = 1 + alpha / A;
+          a1 = -2 * cosw;
+          a2 = 1 - alpha / A;
+        } else if (type === "lowshelf") {
+          var sq = 2 * Math.sqrt(A) * (sinw / 2) * Math.sqrt(2);
+          b0 = A * ((A + 1) - (A - 1) * cosw + sq);
+          b1 = 2 * A * ((A - 1) - (A + 1) * cosw);
+          b2 = A * ((A + 1) - (A - 1) * cosw - sq);
+          a0 = (A + 1) + (A - 1) * cosw + sq;
+          a1 = -2 * ((A - 1) + (A + 1) * cosw);
+          a2 = (A + 1) + (A - 1) * cosw - sq;
+        } else {
+          var sqH = 2 * Math.sqrt(A) * (sinw / 2) * Math.sqrt(2);
+          b0 = A * ((A + 1) + (A - 1) * cosw + sqH);
+          b1 = -2 * A * ((A - 1) + (A + 1) * cosw);
+          b2 = A * ((A + 1) + (A - 1) * cosw - sqH);
+          a0 = (A + 1) - (A - 1) * cosw + sqH;
+          a1 = 2 * ((A - 1) - (A + 1) * cosw);
+          a2 = (A + 1) - (A - 1) * cosw - sqH;
+        }
+        stage.tb0 = b0 / a0;
+        stage.tb1 = b1 / a0;
+        stage.tb2 = b2 / a0;
+        stage.ta1 = a1 / a0;
+        stage.ta2 = a2 / a0;
+      }
+
+      function initAudioEngine() {
+        if (audioCtx) return;
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        audioCtx = new AudioCtx();
+        var sr = audioCtx.sampleRate || 44100;
+        updateTargetBiquads(sr);
+        for (var i = 0; i < 4; i++) {
+          dsp.bq[i].b0 = dsp.bq[i].tb0;
+          dsp.bq[i].b1 = dsp.bq[i].tb1;
+          dsp.bq[i].b2 = dsp.bq[i].tb2;
+          dsp.bq[i].a1 = dsp.bq[i].ta1;
+          dsp.bq[i].a2 = dsp.bq[i].ta2;
+        }
+
+        scriptNode = audioCtx.createScriptProcessor(2048, 0, 2);
+        scriptNode.onaudioprocess = function (e) {
+          var outL = e.outputBuffer.getChannelData(0);
+          var outR = e.outputBuffer.getChannelData(1);
+          var len = outL.length;
+          var smooth = 0.0018;
+
+          // Effective master gain (with safe cap + sleep timer fade)
+          var effMaster = state.safeCap ? Math.min(state.masterVol, 0.68) : state.masterVol;
+          if (!state.isPlaying) {
+            effMaster = 0;
+          } else if (state.timerMins > 0 && state.timerEndAt > 0) {
+            var remMs = state.timerEndAt - Date.now();
+            if (remMs <= 0) {
+              effMaster = 0;
+            } else if (remMs < 60000) {
+              effMaster *= (remMs / 60000);
+            }
+          }
+
+          for (var i = 0; i < len; i++) {
+            // Smooth all channel & master gains sample-by-sample
+            smoothGains.master += (effMaster - smoothGains.master) * smooth;
+            smoothGains.brown += (state.levels.brown - smoothGains.brown) * smooth;
+            smoothGains.pink += (state.levels.pink - smoothGains.pink) * smooth;
+            smoothGains.rain += (state.levels.rain - smoothGains.rain) * smooth;
+            smoothGains.stone += (state.levels.stone - smoothGains.stone) * smooth;
+            smoothGains.tin += (state.levels.tin - smoothGains.tin) * smooth;
+            smoothGains.shore += (state.levels.shore - smoothGains.shore) * smooth;
+            smoothGains.faucet += (state.levels.faucet - smoothGains.faucet) * smooth;
+            smoothGains.thunder += (state.levels.thunder - smoothGains.thunder) * smooth;
+
+            // Smooth biquad filter coefficients sample-by-sample (prevents EQ zipper crackles)
+            for (var s = 0; s < 4; s++) {
+              var st = dsp.bq[s];
+              st.b0 += (st.tb0 - st.b0) * smooth;
+              st.b1 += (st.tb1 - st.b1) * smooth;
+              st.b2 += (st.tb2 - st.b2) * smooth;
+              st.a1 += (st.ta1 - st.a1) * smooth;
+              st.a2 += (st.ta2 - st.a2) * smooth;
+            }
+
+            if (smoothGains.master < 0.00005 && effMaster === 0) {
+              outL[i] = 0;
+              outR[i] = 0;
+              continue;
+            }
+
+            var wL = Math.random() * 2 - 1;
+            var wR = Math.random() * 2 - 1;
+
+            // 1. Brown Noise
+            dsp.bL = (dsp.bL + 0.022 * wL) / 1.022;
+            dsp.bR = (dsp.bR + 0.022 * wR) / 1.022;
+            var brownL = dsp.bL * 3.1;
+            var brownR = dsp.bR * 3.1;
+
+            // 2. Pink Noise (Paul Kellet 3-pole)
+            dsp.p0L = 0.99765 * dsp.p0L + wL * 0.099046;
+            dsp.p1L = 0.96300 * dsp.p1L + wL * 0.2965164;
+            dsp.p2L = 0.57000 * dsp.p2L + wL * 1.0526913;
+            var pinkL = (dsp.p0L + dsp.p1L + dsp.p2L + wL * 0.1848) * 0.22;
+
+            dsp.p0R = 0.99765 * dsp.p0R + wR * 0.099046;
+            dsp.p1R = 0.96300 * dsp.p1R + wR * 0.2965164;
+            dsp.p2R = 0.57000 * dsp.p2R + wR * 1.0526913;
+            var pinkR = (dsp.p0R + dsp.p1R + dsp.p2R + wR * 0.1848) * 0.22;
+
+            // 3. Outdoor Rain
+            dsp.rLpL += 0.22 * (wL - dsp.rLpL);
+            dsp.rLpR += 0.22 * (wR - dsp.rLpR);
+            var rainL = dsp.rLpL * 0.55;
+            var rainR = dsp.rLpR * 0.55;
+
+            // 4. Rain on Stone (mineral droplet impacts + diffuse splash)
+            if (Math.random() < 0.0018) dsp.stoneEnvL = 0.6 + Math.random() * 0.4;
+            if (Math.random() < 0.0018) dsp.stoneEnvR = 0.6 + Math.random() * 0.4;
+            dsp.stoneEnvL *= 0.994;
+            dsp.stoneEnvR *= 0.994;
+            dsp.stoneBpL1 += 0.28 * (wL * dsp.stoneEnvL - dsp.stoneBpL1);
+            dsp.stoneBpL2 += 0.28 * (dsp.stoneBpL1 - dsp.stoneBpL2);
+            dsp.stoneBpR1 += 0.28 * (wR * dsp.stoneEnvR - dsp.stoneBpR1);
+            dsp.stoneBpR2 += 0.28 * (dsp.stoneBpR1 - dsp.stoneBpR2);
+            var stoneL = (dsp.stoneBpL1 - dsp.stoneBpL2) * 2.4 + pinkL * 0.45;
+            var stoneR = (dsp.stoneBpR1 - dsp.stoneBpR2) * 2.4 + pinkR * 0.45;
+
+            // 5. Rain on Tin Roof (warm metallic resonance)
+            dsp.tinBpL1 += 0.16 * (wL - dsp.tinBpL1);
+            dsp.tinBpL2 += 0.16 * (dsp.tinBpL1 - dsp.tinBpL2);
+            dsp.tinBpR1 += 0.16 * (wR - dsp.tinBpR1);
+            dsp.tinBpR2 += 0.16 * (dsp.tinBpR1 - dsp.tinBpR2);
+            var tinL = (dsp.tinBpL1 - dsp.tinBpL2) * 1.45 + rainL * 0.4;
+            var tinR = (dsp.tinBpR1 - dsp.tinBpR2) * 1.45 + rainR * 0.4;
+
+            // 6. Ocean Shore Waves (slow 10.5s asymmetric swell)
+            dsp.shorePhase += (2 * Math.PI) / (sr * 10.5);
+            if (dsp.shorePhase > Math.PI * 2) dsp.shorePhase -= Math.PI * 2;
+            var swell = 0.22 + 0.78 * Math.pow(0.5 + 0.5 * Math.sin(dsp.shorePhase), 2.4);
+            dsp.shoreLpL += 0.07 * (wL * swell - dsp.shoreLpL);
+            dsp.shoreLpR += 0.07 * (wR * swell - dsp.shoreLpR);
+            var shoreL = dsp.shoreLpL * 1.5;
+            var shoreR = dsp.shoreLpR * 1.5;
+
+            // 7. Water Faucet on Stone (laminar stream + gentle burble)
+            dsp.faucetMod += (2 * Math.PI) / (sr * 0.38);
+            if (dsp.faucetMod > Math.PI * 2) dsp.faucetMod -= Math.PI * 2;
+            var burble = 0.85 + 0.15 * Math.sin(dsp.faucetMod);
+            dsp.faucetBpL1 += 0.19 * (wL * burble - dsp.faucetBpL1);
+            dsp.faucetBpL2 += 0.05 * (dsp.faucetBpL1 - dsp.faucetBpL2);
+            dsp.faucetBpR1 += 0.19 * (wR * burble - dsp.faucetBpR1);
+            dsp.faucetBpR2 += 0.05 * (dsp.faucetBpR1 - dsp.faucetBpR2);
+            var faucetL = (dsp.faucetBpL1 - dsp.faucetBpL2) * 1.15;
+            var faucetR = (dsp.faucetBpR1 - dsp.faucetBpR2) * 1.15;
+
+            // 8. Distant Rolling Thunder
+            if (Math.random() < 0.000018) dsp.thEnv = 0.75 + Math.random() * 0.25;
+            dsp.thEnv *= 0.999935;
+            dsp.thLpL += 0.014 * (wL * dsp.thEnv - dsp.thLpL);
+            dsp.thLpR += 0.014 * (wR * dsp.thEnv - dsp.thLpR);
+            var thunderL = dsp.thLpL * 4.2;
+            var thunderR = dsp.thLpR * 4.2;
+
+            // Sum active layers
+            var xL = brownL * smoothGains.brown +
+                     pinkL * smoothGains.pink +
+                     rainL * smoothGains.rain +
+                     stoneL * smoothGains.stone +
+                     tinL * smoothGains.tin +
+                     shoreL * smoothGains.shore +
+                     faucetL * smoothGains.faucet +
+                     thunderL * smoothGains.thunder;
+
+            var xR = brownR * smoothGains.brown +
+                     pinkR * smoothGains.pink +
+                     rainR * smoothGains.rain +
+                     stoneR * smoothGains.stone +
+                     tinR * smoothGains.tin +
+                     shoreR * smoothGains.shore +
+                     faucetR * smoothGains.faucet +
+                     thunderR * smoothGains.thunder;
+
+            // Run 4 cascaded smoothed Biquad filters
+            for (var q = 0; q < 4; q++) {
+              var bq = dsp.bq[q];
+              var yL = bq.b0 * xL + bq.z1L;
+              bq.z1L = bq.b1 * xL - bq.a1 * yL + bq.z2L;
+              bq.z2L = bq.b2 * xL - bq.a2 * yL;
+              xL = yL;
+
+              var yR = bq.b0 * xR + bq.z1R;
+              bq.z1R = bq.b1 * xR - bq.a1 * yR + bq.z2R;
+              bq.z2R = bq.b2 * xR - bq.a2 * yR;
+              xR = yR;
+            }
+
+            // DC Blocker (~15 Hz)
+            var dcL = xL - dsp.dcInL + 0.9975 * dsp.dcOutL;
+            dsp.dcInL = xL; dsp.dcOutL = dcL;
+
+            var dcR = xR - dsp.dcInR + 0.9975 * dsp.dcOutR;
+            dsp.dcInR = xR; dsp.dcOutR = dcR;
+
+            // Apply master gain & soft-knee tanh ceiling limiter
+            outL[i] = Math.tanh(dcL * smoothGains.master * 0.85);
+            outR[i] = Math.tanh(dcR * smoothGains.master * 0.85);
+          }
+        };
+
+        scriptNode.connect(audioCtx.destination);
+      }
+
+      function ensurePlaybackStarted() {
+        initAudioEngine();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        // If all layers are 0, turn on Brown Noise so audio is immediately audible
+        var anyActive = CHANNELS.some(function (c) { return state.levels[c.id] > 0.01; });
+        if (!anyActive) {
+          state.levels.brown = state.memory.brown || 0.68;
+        }
+        state.isPlaying = true;
+        if (state.timerMins > 0) {
+          state.timerEndAt = Date.now() + state.timerMins * 60000;
+        }
+        renderAll();
+      }
+
+      function togglePlayback() {
+        if (state.isPlaying) {
+          state.isPlaying = false;
+          renderAll();
+        } else {
+          ensurePlaybackStarted();
+        }
+      }
+
+      // 4. UI Rendering Functions
+      function renderSoundGrid() {
+        var grid = document.getElementById("soundGrid");
+        grid.innerHTML = "";
+        var activeCount = 0;
+
+        CHANNELS.forEach(function (ch) {
+          var isOn = state.levels[ch.id] > 0.01;
+          if (isOn) activeCount++;
+
+          var tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "sound-tile" + (isOn ? " active" : "");
+          tile.setAttribute("aria-pressed", isOn ? "true" : "false");
+          tile.innerHTML =
+            '<div class="tile-top">' +
+              '<div class="tile-icon">' + ch.icon + '</div>' +
+              '<span class="tile-status">' + (isOn ? "Active" : "Off") + '</span>' +
+            '</div>' +
+            '<div>' +
+              '<div class="tile-name">' + ch.name + '</div>' +
+              '<div class="tile-sub">' + ch.sub + '</div>' +
+            '</div>';
+
+          tile.addEventListener("click", function () {
+            state.activePreset = "";
+            if (state.levels[ch.id] > 0.01) {
+              state.memory[ch.id] = state.levels[ch.id];
+              state.levels[ch.id] = 0;
+            } else {
+              state.levels[ch.id] = state.memory[ch.id] || ch.def;
+              if (!state.isPlaying) {
+                ensurePlaybackStarted();
+                return;
+              }
+            }
+            renderAll();
+          });
+
+          grid.appendChild(tile);
+        });
+
+        document.getElementById("activeCountLabel").textContent = activeCount + " Active";
+      }
+
+      function renderMixDrawer() {
+        var body = document.getElementById("mixDrawerBody");
+        body.innerHTML = "";
+
+        // Sort active channels first
+        var ordered = CHANNELS.slice().sort(function (a, b) {
+          var aOn = state.levels[a.id] > 0.01 ? 1 : 0;
+          var bOn = state.levels[b.id] > 0.01 ? 1 : 0;
+          return bOn - aOn;
+        });
+
+        ordered.forEach(function (ch) {
+          var pct = Math.round(state.levels[ch.id] * 100);
+          var isOn = pct > 0;
+
+          var row = document.createElement("div");
+          row.className = "mix-row" + (isOn ? " active-channel" : "");
+          row.innerHTML =
+            '<div class="mix-row-top">' +
+              '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<span>' + ch.icon + '</span>' +
+                '<strong style="font-size:13.5px;">' + ch.name + '</strong>' +
+              '</div>' +
+              '<span style="font-size:12.5px;font-weight:600;color:' + (isOn ? "var(--accent)" : "var(--text-dim)") + ';">' + pct + '%</span>' +
+            '</div>' +
+            '<div class="stepper-group">' +
+              '<button type="button" class="step-btn" data-dir="-1" aria-label="Decrease ' + ch.name + '">−</button>' +
+              '<input type="range" min="0" max="100" step="1" value="' + pct + '" />' +
+              '<button type="button" class="step-btn" data-dir="1" aria-label="Increase ' + ch.name + '">+</button>' +
+            '</div>';
+
+          var slider = row.querySelector("input[type='range']");
+          var minusBtn = row.querySelector("[data-dir='-1']");
+          var plusBtn = row.querySelector("[data-dir='1']");
+
+          function applyChannelPct(newPct) {
+            var clamped = Math.max(0, Math.min(100, newPct));
+            state.activePreset = "";
+            state.levels[ch.id] = clamped / 100;
+            if (clamped > 0) state.memory[ch.id] = clamped / 100;
+            renderSoundGrid();
+            renderTransportAndSafe();
+            row.className = "mix-row" + (clamped > 0 ? " active-channel" : "");
+            var valSpan = row.querySelector(".mix-row-top span:last-child");
+            valSpan.textContent = clamped + "%";
+            valSpan.style.color = clamped > 0 ? "var(--accent)" : "var(--text-dim)";
+            slider.value = clamped;
+          }
+
+          slider.addEventListener("input", function () {
+            applyChannelPct(parseInt(slider.value, 10) || 0);
+          });
+          minusBtn.addEventListener("click", function () {
+            applyChannelPct(Math.round(state.levels[ch.id] * 100) - 5);
+          });
+          plusBtn.addEventListener("click", function () {
+            applyChannelPct(Math.round(state.levels[ch.id] * 100) + 5);
+          });
+
+          body.appendChild(row);
+        });
+      }
+
+      function renderTransportAndSafe() {
+        var effVol = state.safeCap ? Math.min(state.masterVol, 0.68) : state.masterVol;
+        if (state.safeCap && state.masterVol > 0.68) {
+          state.masterVol = 0.68;
+        }
+        var pct = Math.round(effVol * 100);
+        var estDb = Math.round(35 + effVol * 52);
+
+        // Sync both volume sliders
+        document.getElementById("transportVolSlider").value = pct;
+        document.getElementById("safeVolSlider").value = pct;
+        document.getElementById("transportVolLabel").textContent = pct + "%";
+        document.getElementById("safeVolPercent").textContent = pct + "%";
+
+        // Safety classification
+        var statusWord = "Safe";
+        var colorVar = "var(--sage)";
+        var badgeClass = "badge badge-sage";
+        if (estDb > 78) {
+          statusWord = "High";
+          colorVar = "var(--rose)";
+          badgeClass = "badge badge-rose";
+        } else if (estDb > 70) {
+          statusWord = "Caution";
+          colorVar = "var(--amber)";
+          badgeClass = "badge badge-accent";
+        }
+
+        var safePill = document.getElementById("transportSafePill");
+        safePill.textContent = pct + "% • " + statusWord + (state.safeCap ? " (Capped)" : "");
+        safePill.style.color = colorVar;
+
+        var safeBadge = document.getElementById("safeBadgeDetail");
+        safeBadge.className = badgeClass;
+        safeBadge.textContent = "~" + estDb + " dB • " + statusWord;
+
+        document.getElementById("safeDbReadout").textContent = estDb + " dB SPL (" + (estDb <= 72 ? "WHO 8h Safe" : "Elevated") + ")";
+        var meter = document.getElementById("safeMeterFill");
+        meter.style.width = pct + "%";
+        meter.style.background = colorVar;
+
+        document.getElementById("toggleSafeCap").classList.toggle("on", state.safeCap);
+
+        // Active mix summary
+        var activeNames = CHANNELS.filter(function (c) { return state.levels[c.id] > 0.01; }).map(function (c) { return c.name; });
+        document.getElementById("transportMixSummary").textContent =
+          activeNames.length ? activeNames.join(" + ") : "No layers selected";
+
+        // Locked Play Bar state
+        var playBtn = document.getElementById("btnPlayPause");
+        var tBar = document.getElementById("transportBar");
+        var lockText = document.getElementById("transportLockState");
+
+        if (state.isPlaying) {
+          playBtn.textContent = "❚❚";
+          playBtn.classList.add("playing");
+          tBar.classList.add("locked");
+          lockText.textContent = "Locked • Playing";
+        } else {
+          playBtn.textContent = "▶";
+          playBtn.classList.remove("playing");
+          tBar.classList.remove("locked");
+          lockText.textContent = "Paused";
+        }
+
+        // Preset highlight
+        var chips = document.querySelectorAll(".combo-chip");
+        chips.forEach(function (chip) {
+          chip.classList.toggle("active", chip.getAttribute("data-preset") === state.activePreset);
+        });
+      }
+
+      function renderEq() {
+        document.getElementById("sliderLowpass").value = state.eq.lowpass;
+        document.getElementById("sliderBass").value = state.eq.bass;
+        document.getElementById("sliderMid").value = state.eq.mid;
+        document.getElementById("sliderTreble").value = state.eq.treble;
+
+        document.getElementById("valLowpass").textContent = state.eq.lowpass.toLocaleString() + " Hz";
+        document.getElementById("valBass").textContent = (state.eq.bass >= 0 ? "+" : "") + state.eq.bass.toFixed(1) + " dB";
+        document.getElementById("valMid").textContent = (state.eq.mid >= 0 ? "+" : "") + state.eq.mid.toFixed(1) + " dB";
+        document.getElementById("valTreble").textContent = (state.eq.treble >= 0 ? "+" : "") + state.eq.treble.toFixed(1) + " dB";
+
+        if (audioCtx) {
+          updateTargetBiquads(audioCtx.sampleRate || 44100);
+        }
+
+        // Draw smooth visual frequency response curve
+        var pts = [];
+        for (var i = 0; i <= 40; i++) {
+          var t = i / 40;
+          var freq = 50 * Math.pow(240, t);
+          var db = 0;
+          // Bass shelf around 100Hz
+          db += state.eq.bass / (1 + Math.pow(freq / 160, 2));
+          // Mid peak around 1000Hz
+          var octDiff = Math.log(freq / 1000) / Math.LN2;
+          db += state.eq.mid * Math.exp(-0.5 * octDiff * octDiff * 2.2);
+          // Treble shelf above 4500Hz
+          db += state.eq.treble * (1 - 1 / (1 + Math.pow(freq / 3200, 2)));
+          // Lowpass rolloff
+          if (freq > state.eq.lowpass * 0.7) {
+            var ratio = freq / state.eq.lowpass;
+            db -= 18 * Math.log10(1 + Math.pow(ratio, 3));
+          }
+          var x = t * 320;
+          var y = Math.max(6, Math.min(92, 48 - db * 2.1));
+          pts.push(x.toFixed(1) + "," + y.toFixed(1));
+        }
+        var lineD = "M " + pts.join(" L ");
+        var areaD = lineD + " L 320,96 L 0,96 Z";
+        document.getElementById("eqCurvePath").setAttribute("d", lineD);
+        document.getElementById("eqAreaPath").setAttribute("d", areaD);
+      }
+
+      function renderAll() {
+        renderSoundGrid();
+        renderTransportAndSafe();
+        renderEq();
+      }
+
+      // 5. Event Listeners
+      document.getElementById("btnPlayPause").addEventListener("click", togglePlayback);
+
+      document.getElementById("btnSleepNow").addEventListener("click", function () {
+        applyPreset("brown_cocoon");
+        state.masterVol = 0.45;
+        state.safeCap = true;
+        ensurePlaybackStarted();
+      });
+
+      function applyPreset(key) {
+        var p = PRESETS[key];
+        if (!p) return;
+        state.activePreset = key;
+        CHANNELS.forEach(function (c) {
+          state.levels[c.id] = p[c.id] || 0;
+          if (p[c.id]) state.memory[c.id] = p[c.id];
+        });
+        renderAll();
+      }
+
+      document.querySelectorAll(".combo-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          applyPreset(chip.getAttribute("data-preset"));
+          if (!state.isPlaying) ensurePlaybackStarted();
+        });
+      });
+
+      function handleVolumeChange(valPct) {
+        var norm = Math.max(0, Math.min(1, valPct / 100));
+        state.masterVol = state.safeCap ? Math.min(norm, 0.68) : norm;
+        renderTransportAndSafe();
+      }
+
+      document.getElementById("transportVolSlider").addEventListener("input", function (e) {
+        handleVolumeChange(parseInt(e.target.value, 10) || 0);
+      });
+
+      document.getElementById("safeVolSlider").addEventListener("input", function (e) {
+        handleVolumeChange(parseInt(e.target.value, 10) || 0);
+      });
+
+      document.getElementById("toggleSafeCap").addEventListener("click", function () {
+        state.safeCap = !state.safeCap;
+        if (state.safeCap && state.masterVol > 0.68) state.masterVol = 0.68;
+        renderTransportAndSafe();
+      });
+
+      document.getElementById("btnSetGentleSleep").addEventListener("click", function () {
+        state.masterVol = 0.45;
+        renderTransportAndSafe();
+      });
+
+      // Sleep Timer
+      document.querySelectorAll(".timer-pill").forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          document.querySelectorAll(".timer-pill").forEach(function (p) { p.classList.remove("active"); });
+          pill.classList.add("active");
+          var mins = parseInt(pill.getAttribute("data-mins"), 10) || 0;
+          state.timerMins = mins;
+          state.timerEndAt = mins > 0 ? Date.now() + mins * 60000 : 0;
+          document.getElementById("timerBadge").textContent = mins > 0 ? mins + "m Fade" : "Continuous";
+        });
+      });
+
+      setInterval(function () {
+        if (state.isPlaying && state.timerMins > 0 && state.timerEndAt > 0) {
+          var rem = state.timerEndAt - Date.now();
+          if (rem <= 0) {
+            state.isPlaying = false;
+            state.timerMins = 0;
+            state.timerEndAt = 0;
+            document.getElementById("timerBadge").textContent = "Faded Off";
+            renderTransportAndSafe();
+          } else {
+            var m = Math.ceil(rem / 60000);
+            document.getElementById("timerBadge").textContent = m + "m left";
+          }
+        }
+      }, 1000);
+
+      // EQ Listeners
+      document.getElementById("sliderLowpass").addEventListener("input", function (e) {
+        state.eq.lowpass = parseInt(e.target.value, 10);
+        renderEq();
+      });
+      document.getElementById("sliderBass").addEventListener("input", function (e) {
+        state.eq.bass = parseFloat(e.target.value);
+        renderEq();
+      });
+      document.getElementById("sliderMid").addEventListener("input", function (e) {
+        state.eq.mid = parseFloat(e.target.value);
+        renderEq();
+      });
+      document.getElementById("sliderTreble").addEventListener("input", function (e) {
+        state.eq.treble = parseFloat(e.target.value);
+        renderEq();
+      });
+      document.getElementById("btnResetEq").addEventListener("click", function () {
+        state.eq = { lowpass: 2400, bass: 4.0, mid: -1.5, treble: -4.0 };
+        renderEq();
+      });
+
+      // Navigation Tabs
+      document.querySelectorAll(".nav-tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var target = tab.getAttribute("data-tab");
+          document.querySelectorAll(".nav-tab").forEach(function (t) { t.classList.remove("active"); });
+          tab.classList.add("active");
+          document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("active"); });
+          document.getElementById("panel-" + target).classList.add("active");
+        });
+      });
+
+      // Mix Levels Drawer
+      function openMixDrawer() {
+        renderMixDrawer();
+        document.getElementById("mixDrawerBackdrop").classList.add("open");
+      }
+      function closeMixDrawer() {
+        document.getElementById("mixDrawerBackdrop").classList.remove("open");
+      }
+
+      document.getElementById("btnOpenMix").addEventListener("click", openMixDrawer);
+      document.getElementById("btnTransportMix").addEventListener("click", openMixDrawer);
+      document.getElementById("btnCloseMix").addEventListener("click", closeMixDrawer);
+      document.getElementById("mixDrawerBackdrop").addEventListener("click", function (e) {
+        if (e.target === this) closeMixDrawer();
+      });
+      document.getElementById("btnMuteAllLayers").addEventListener("click", function () {
+        CHANNELS.forEach(function (c) {
+          if (state.levels[c.id] > 0.01) state.memory[c.id] = state.levels[c.id];
+          state.levels[c.id] = 0;
+        });
+        renderAll();
+        renderMixDrawer();
+      });
+
+      // 6. Peak-Tracking & Peak-Memory Room Sample & Snore Guard
+      function finishSnoreAnalysis(peakLow, peakMid, peakHigh, surgeDb, peakCount) {
+        var total = Math.max(1, peakLow + peakMid + peakHigh);
+        var lowPct = Math.round((peakLow / total) * 100);
+        var midPct = Math.round((peakMid / total) * 100);
+        var highPct = Math.max(0, 100 - lowPct - midPct);
+
+        state.snore.hasProfile = true;
+        state.snore.peakSurgeDb = surgeDb;
+        state.snore.peakCount = peakCount;
+        state.snore.bands = { low: lowPct, mid: midPct, high: highPct };
+
+        if (lowPct >= midPct && lowPct >= highPct) {
+          state.snore.profileTitle = "Low Snore Rumble Peaks (~125 Hz)";
+          state.snore.profileDesc = "Remembered " + peakCount + " peak rumble bursts (+" + surgeDb + " dB above room floor). Warm sub-bass + Brown Noise recommended.";
+        } else if (midPct >= highPct) {
+          state.snore.profileTitle = "Breathy Mid-Throat Peaks (~480 Hz)";
+          state.snore.profileDesc = "Remembered " + peakCount + " mid-frequency snoring surges (+" + surgeDb + " dB). Rain on Stone + Pink/Brown blend recommended.";
+        } else {
+          state.snore.profileTitle = "High Palate Flutter Peaks (~1.8 kHz)";
+          state.snore.profileDesc = "Remembered " + peakCount + " sharper flutter peaks (+" + surgeDb + " dB). Outdoor Rain + soft treble roll-off recommended.";
+        }
+
+        document.getElementById("snoreStatusBadge").textContent = "Peaks Saved";
+        document.getElementById("snoreStatusBadge").className = "badge badge-accent";
+        document.getElementById("snoreProfileTitle").textContent = state.snore.profileTitle;
+        document.getElementById("snorePeakBadge").textContent = "+" + surgeDb + " dB Surge • " + peakCount + " Peaks";
+        document.getElementById("snoreProfileDesc").textContent = state.snore.profileDesc;
+        document.getElementById("bandLowVal").textContent = lowPct + "%";
+        document.getElementById("bandMidVal").textContent = midPct + "%";
+        document.getElementById("bandHighVal").textContent = highPct + "%";
+        document.getElementById("snoreResultBox").classList.add("visible");
+      }
+
+      document.getElementById("btnRecordSnore").addEventListener("click", function () {
+        if (state.snore.recording) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          document.getElementById("sandboxMicNotice").classList.add("visible");
+          document.getElementById("snoreStatusBadge").textContent = "Mic Blocked";
+          return;
+        }
+
+        state.snore.recording = true;
+        var badge = document.getElementById("snoreStatusBadge");
+        var track = document.getElementById("snoreProgressTrack");
+        var fill = document.getElementById("snoreProgressFill");
+        badge.textContent = "Listening 5.0s...";
+        badge.className = "badge badge-accent";
+        track.style.display = "block";
+        fill.style.width = "0%";
+
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          var TempCtx = window.AudioContext || window.webkitAudioContext;
+          var micCtx = new TempCtx();
+          var src = micCtx.createMediaStreamSource(stream);
+          var analyser = micCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          src.connect(analyser);
+
+          var bins = new Uint8Array(analyser.frequencyBinCount);
+          var frames = [];
+          var startTime = Date.now();
+          var duration = 5000;
+
+          var sampler = setInterval(function () {
+            var elapsed = Date.now() - startTime;
+            var pct = Math.min(100, (elapsed / duration) * 100);
+            fill.style.width = pct + "%";
+            badge.textContent = "Listening " + Math.max(0, ((duration - elapsed) / 1000)).toFixed(1) + "s";
+
+            analyser.getByteFrequencyData(bins);
+            var low = 0, mid = 0, high = 0;
+            for (var b = 2; b < 12; b++) low += bins[b];
+            for (var m = 12; m < 55; m++) mid += bins[m];
+            for (var h = 55; h < 180; h++) high += bins[h];
+            frames.push({ low: low / 10, mid: mid / 43, high: high / 125, total: low + mid + high });
+
+            if (elapsed >= duration) {
+              clearInterval(sampler);
+              stream.getTracks().forEach(function (t) { t.stop(); });
+              micCtx.close();
+              state.snore.recording = false;
+              track.style.display = "none";
+
+              // Separate ambient noise floor (25th percentile) from peak snore bursts (top 25% frames)
+              var sorted = frames.slice().sort(function (a, b) { return a.total - b.total; });
+              var floorFrame = sorted[Math.floor(sorted.length * 0.25)] || { total: 10 };
+              var topFrames = sorted.slice(Math.floor(sorted.length * 0.75));
+              var peakLow = 0, peakMid = 0, peakHigh = 0, peakTotal = 0;
+              topFrames.forEach(function (f) {
+                peakLow += f.low; peakMid += f.mid; peakHigh += f.high; peakTotal += f.total;
+              });
+              var avgPeak = peakTotal / Math.max(1, topFrames.length);
+              var surgeDb = Math.max(4, Math.min(28, Math.round(20 * Math.log10((avgPeak + 1) / (floorFrame.total + 1)))));
+
+              // Count distinct snore bursts crossing midpoint threshold
+              var thresh = (floorFrame.total + avgPeak) * 0.52;
+              var bursts = 0, inBurst = false;
+              frames.forEach(function (f) {
+                if (f.total > thresh && !inBurst) { bursts++; inBurst = true; }
+                else if (f.total <= thresh) { inBurst = false; }
+              });
+
+              finishSnoreAnalysis(peakLow, peakMid, peakHigh, surgeDb, Math.max(1, bursts));
+            }
+          }, 50);
+        }).catch(function () {
+          state.snore.recording = false;
+          track.style.display = "none";
+          badge.textContent = "Mic Denied";
+          badge.className = "badge badge-rose";
+          document.getElementById("sandboxMicNotice").classList.add("visible");
+        });
+      });
+
+      document.getElementById("btnDemoSnore").addEventListener("click", function () {
+        finishSnoreAnalysis(72, 21, 7, 17, 3);
+      });
+
+      document.getElementById("btnMatchMask").addEventListener("click", function () {
+        if (!state.snore.hasProfile) return;
+        state.snore.snapshot = {
+          levels: Object.assign({}, state.levels),
+          eq: Object.assign({}, state.eq),
+          masterVol: state.masterVol
+        };
+        state.snore.matched = true;
+        state.activePreset = "";
+
+        var b = state.snore.bands;
+        var boostScale = Math.min(1.0, 0.55 + (state.snore.peakSurgeDb / 40));
+
+        if (b.low >= b.mid && b.low >= b.high) {
+          state.levels = { brown: 0.82, pink: 0.25, rain: 0.20, stone: 0.30, tin: 0, shore: 0.35, faucet: 0, thunder: 0 };
+          state.eq = { lowpass: 1450, bass: 7.5, mid: 1.5, treble: -6.0 };
+        } else if (b.mid >= b.high) {
+          state.levels = { brown: 0.58, pink: 0.45, rain: 0.40, stone: 0.55, tin: 0, shore: 0.25, faucet: 0, thunder: 0 };
+          state.eq = { lowpass: 1950, bass: 5.5, mid: 3.0, treble: -5.0 };
+        } else {
+          state.levels = { brown: 0.50, pink: 0.50, rain: 0.62, stone: 0.35, tin: 0, shore: 0, faucet: 0.30, thunder: 0 };
+          state.eq = { lowpass: 2200, bass: 4.5, mid: 1.0, treble: -7.5 };
+        }
+
+        state.masterVol = Math.min(0.68, Math.max(state.masterVol, 0.46 + boostScale * 0.14));
+        document.getElementById("btnRestoreMask").style.display = "inline-flex";
+        document.getElementById("snoreStatusBadge").textContent = "Mask Active";
+        document.getElementById("snoreStatusBadge").className = "badge badge-sage";
+        ensurePlaybackStarted();
+      });
+
+      document.getElementById("btnRestoreMask").addEventListener("click", function () {
+        if (!state.snore.snapshot) return;
+        state.levels = Object.assign({}, state.snore.snapshot.levels);
+        state.eq = Object.assign({}, state.snore.snapshot.eq);
+        state.masterVol = state.snore.snapshot.masterVol;
+        state.snore.matched = false;
+        document.getElementById("btnRestoreMask").style.display = "none";
+        document.getElementById("snoreStatusBadge").textContent = "Peaks Saved";
+        document.getElementById("snoreStatusBadge").className = "badge badge-accent";
+        renderAll();
+      });
+
+      // 7. Standalone HTML Download & Copy Helpers
+      function getCleanStandaloneHtml() {
+        var clone = document.documentElement.cloneNode(true);
+        // Reset dynamic state in cloned DOM so saved file starts fresh
+        var manifestLink = clone.querySelector("#pwa-manifest");
+        if (manifestLink) manifestLink.setAttribute("href", "");
+        var sbNotice = clone.querySelector("#sandboxMicNotice");
+        if (sbNotice) sbNotice.classList.remove("visible");
+        return "<!DOCTYPE html>\n" + clone.outerHTML;
+      }
+
+      document.getElementById("btnDownloadHtml").addEventListener("click", function () {
+        var htmlStr = getCleanStandaloneHtml();
+        var blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "index.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        this.textContent = "Downloaded index.html!";
+        var self = this;
+        setTimeout(function () { self.textContent = "Download Standalone index.html"; }, 2500);
+      });
+
+      document.getElementById("btnCopyHtml").addEventListener("click", function () {
+        var htmlStr = getCleanStandaloneHtml();
+        var self = this;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(htmlStr).then(function () {
+            self.textContent = "Copied Full HTML!";
+            setTimeout(function () { self.textContent = "Copy Full HTML"; }, 2500);
+          });
+        }
+      });
+
+      document.getElementById("btnCopyKotlin").addEventListener("click", function () {
+        var code = document.getElementById("kotlinCodeBox").textContent;
+        var self = this;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(function () {
+            self.textContent = "Copied!";
+            setTimeout(function () { self.textContent = "Copy Kotlin"; }, 2200);
+          });
+        }
+      });
+
+      // Initial Render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
